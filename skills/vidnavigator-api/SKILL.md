@@ -49,7 +49,7 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | The videos of a TikTok account | `client.scrape_tiktok_profile(profile_url=...)` | `vn.tiktokProfile(profileUrl)` | `POST /tiktok/profile` |
 | TikTok LIVE rooms broadcasting now | `client.search_tiktok_live(query=..., country=...)` | `vn.tiktokLiveSearch({ query, country })` | `POST /tiktok/live/search` |
 | One TikTok LIVE room, with its latest comments | `client.get_tiktok_live_room(username=..., include_comments=True)` | `vn.getTikTokLiveRoom({ username, include_comments: true })` | `POST /tiktok/live/room` |
-| What is said in a TikTok LIVE room, as it is said (Enterprise plans) | `client.start_tiktok_live_transcription(username=...)`, then `client.stream_tiktok_live_transcription_events(session_id=...)` | `vn.startTikTokLiveTranscription({ username })`, then `vn.streamTikTokLiveTranscriptionEvents({ session_id })` | `POST /tiktok/live/transcribe`, `GET /tiktok/live/transcribe/events` |
+| What is said in a TikTok LIVE room, as it is said | `client.start_tiktok_live_transcription(username=...)`, then `client.stream_tiktok_live_transcription_events(session_id=...)` | `vn.startTikTokLiveTranscription({ username })`, then `vn.streamTikTokLiveTranscriptionEvents({ session_id })` | `POST /tiktok/live/transcribe`, `GET /tiktok/live/transcribe/events` |
 | The claim made in a post on X | `client.get_tweet_statement(tweet_id=...)` | `vn.tweetStatement(tweetId)` | `POST /tweet/statement/async` |
 | The same, also from what the post's video shows | `client.get_tweet_statement(tweet_id=..., include_scenes=True)` | `vn.tweetStatement({ tweet_id, include_scenes: true })` | add `"include_scenes": true` |
 | Your own audio or video file | `client.upload_file(path, wait_for_completion=True)` | `vn.uploadFile({ filePath, wait_for_completion: true })` | `POST /upload/file` |
@@ -99,7 +99,7 @@ const results = await Promise.allSettled(jobs.map((job) => job.result()));
 
 ## A TikTok LIVE in real time
 
-A LIVE room that is on air has its own calls (SDK 3.5.0, Enterprise plans): start a session on the room, then read its sentences as they are said. This is not a background job: there is no `task_id`, the session has an `id` and runs until the LIVE ends, it is stopped, or `max_duration_minutes` is reached.
+A LIVE room that is on air has its own calls (SDK 3.5.0): start a session on the room, then read its sentences as they are said. This is not a background job: there is no `task_id`, the session has an `id` and runs until the LIVE ends, it is stopped, or `max_duration_minutes` is reached.
 
 ```python
 started = client.start_tiktok_live_transcription(username="creator", max_duration_minutes=30)
