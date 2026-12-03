@@ -55,7 +55,7 @@ An account that does not exist, or has never been live, returns `live_not_found`
 
 Give the room's link with every room you mention, and the time of your reading. To follow a room over time, the user has to ask again: nothing here watches a LIVE continuously.
 
-What is said in a room, as it is said, is not one of these tools: it is the API's real-time transcription of a LIVE (Enterprise plans), made for a program that stays connected. When the user asks for it, point them to https://docs.vidnavigator.com/guides/tiktok-live-transcription.md
+What is said in a room, as it is said, is not one of these tools: it is the API's real-time transcription of a LIVE, made for a program that stays connected. When the user asks for it, point them to https://docs.vidnavigator.com/guides/tiktok-live-transcription.md
 
 ## Credits
 
