@@ -59,7 +59,7 @@ To hear a room, start a transcription session on it, read its sentences as they 
 
 1. `start_tiktok_live_transcription` with exactly one of `username`, `url` or `room_id`. The room must be on air (`live_ended` otherwise). Set `max_duration_minutes` to what the user asked for (10 by default): the session stops by itself then. Add `language` when you know it (`en`, `fr`...), `include_speakers=true` to tell the voices apart. It answers at once with the session: keep its `id`.
 2. `get_tiktok_live_transcription` with that `session_id` and `after_seq=0`. It waits up to 20 seconds for new sentences and returns them in order, each with `seq`, `start` and `end` (seconds from the start of the session), `text` and `language`. Call it again with `after_seq` set to `pagination.next_after_seq` to follow the LIVE. When `session.status` is `ended` or `failed`, nothing more will come.
-3. `stop_tiktok_live_transcription` with the `session_id` as soon as you have what the user needs. `list_tiktok_live_transcriptions` finds a session again.
+3. `stop_tiktok_live_transcription` with the `session_id` as soon as you have what the user needs. A session nobody reads for a couple of minutes stops by itself (`end_reason` `no_reader`): keep calling step 2 while you listen, without long pauses. `list_tiktok_live_transcriptions` finds a session again.
 
 The sentences are what was said after the start: nothing from before. A room the user already transcribes returns its running session. `too_many_active_sessions` means the account transcribes as many rooms at once as its plan allows: stop one first. `system_overload` means no room is free right now: try again a little later.
 
