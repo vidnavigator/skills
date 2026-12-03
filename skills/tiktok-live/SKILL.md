@@ -55,6 +55,8 @@ An account that does not exist, or has never been live, returns `live_not_found`
 
 Give the room's link with every room you mention, and the time of your reading. To follow a room over time, the user has to ask again: nothing here watches a LIVE continuously.
 
+What is said in a room, as it is said, is not one of these tools: it is the API's real-time transcription of a LIVE (Enterprise plans), made for a program that stays connected. When the user asks for it, point them to https://docs.vidnavigator.com/guides/tiktok-live-transcription.md
+
 ## Credits
 
 The search is billed per 30 rooms returned, at least 1 per search and 1 per 5 TikTok pages read; a room is billed once, and twice with its comments: ask for comments only when the user wants the chat. Checking a task is free.

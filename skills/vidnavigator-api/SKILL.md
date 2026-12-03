@@ -1,6 +1,6 @@
 ---
 name: vidnavigator-api
-description: Writes code that uses the VidNavigator API and its Python and JavaScript SDKs - transcripts and speech-to-text for YouTube, TikTok, Instagram, X/Twitter, Facebook and other video links, summaries, answers to questions and structured data extracted from videos, YouTube search, TikTok keyword search, profiles and LIVE rooms, and uploaded audio or video files. Use when the user is building an app, script, pipeline or agent that needs video transcripts or social-video data, asks how to call VidNavigator, or has code that imports the vidnavigator package.
+description: Writes code that uses the VidNavigator API and its Python and JavaScript SDKs - transcripts and speech-to-text for YouTube, TikTok, Instagram, X/Twitter, Facebook and other video links, summaries, answers to questions and structured data extracted from videos, YouTube search, TikTok keyword search, profiles and LIVE rooms (found, read, and transcribed in real time), and uploaded audio or video files. Use when the user is building an app, script, pipeline or agent that needs video transcripts or social-video data, asks how to call VidNavigator, or has code that imports the vidnavigator package.
 license: MIT
 metadata:
   author: VidNavigator
@@ -49,6 +49,7 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | The videos of a TikTok account | `client.scrape_tiktok_profile(profile_url=...)` | `vn.tiktokProfile(profileUrl)` | `POST /tiktok/profile` |
 | TikTok LIVE rooms broadcasting now | `client.search_tiktok_live(query=..., country=...)` | `vn.tiktokLiveSearch({ query, country })` | `POST /tiktok/live/search` |
 | One TikTok LIVE room, with its latest comments | `client.get_tiktok_live_room(username=..., include_comments=True)` | `vn.getTikTokLiveRoom({ username, include_comments: true })` | `POST /tiktok/live/room` |
+| What is said in a TikTok LIVE room, as it is said (Enterprise plans) | `client.start_tiktok_live_transcription(username=...)`, then `client.stream_tiktok_live_transcription_events(session_id=...)` | `vn.startTikTokLiveTranscription({ username })`, then `vn.streamTikTokLiveTranscriptionEvents({ session_id })` | `POST /tiktok/live/transcribe`, `GET /tiktok/live/transcribe/events` |
 | The claim made in a post on X | `client.get_tweet_statement(tweet_id=...)` | `vn.tweetStatement(tweetId)` | `POST /tweet/statement/async` |
 | The same, also from what the post's video shows | `client.get_tweet_statement(tweet_id=..., include_scenes=True)` | `vn.tweetStatement({ tweet_id, include_scenes: true })` | add `"include_scenes": true` |
 | Your own audio or video file | `client.upload_file(path, wait_for_completion=True)` | `vn.uploadFile({ filePath, wait_for_completion: true })` | `POST /upload/file` |
@@ -95,6 +96,33 @@ const results = await Promise.allSettled(jobs.map((job) => job.result()));
 - Results are kept for one hour after a job finishes. Store the `task_id` when the process may restart.
 - Over HTTP: the submit route answers `202` with a `task_id`; poll `GET` on the same path with the id (`GET /transcribe/{task_id}`, `GET /tiktok/search/{task_id}`...) until `task_status` is `completed` or `failed`. The synchronous `POST /transcribe` and `POST /extract` refuse media longer than 10 minutes: use the `/async` routes.
 - A job can call a webhook when it finishes instead of being polled (`webhook_url`). Verify the signature with `construct_webhook_event` (Python) or `constructWebhookEvent` (JavaScript), on the raw request body: https://docs.vidnavigator.com/webhooks.md
+
+## A TikTok LIVE in real time
+
+A LIVE room that is on air has its own calls (SDK 3.5.0, Enterprise plans): start a session on the room, then read its sentences as they are said. This is not a background job: there is no `task_id`, the session has an `id` and runs until the LIVE ends, it is stopped, or `max_duration_minutes` is reached.
+
+```python
+started = client.start_tiktok_live_transcription(username="creator", max_duration_minutes=30)
+session_id = started.data.session.id
+for event in client.stream_tiktok_live_transcription_events(session_id=session_id):
+    if event.event == "final":      # a sentence that will not change
+        print(event.segment.start, event.segment.text)
+    elif event.event == "ended":    # the LIVE ended, the session was stopped, or its duration was reached
+        print(event.data["end_reason"])
+```
+
+```ts
+const { session } = await vn.startTikTokLiveTranscription({ username: 'creator', max_duration_minutes: 30 });
+for await (const event of vn.streamTikTokLiveTranscriptionEvents({ session_id: session.id })) {
+  if (event.event === 'final') console.log(event.data.start, event.data.text);
+}
+```
+
+- Pass one of `room_id` (the `id` of a LIVE search result, as a string), `username` or `url`. The room must be on air: otherwise `LiveEndedError`. Starting a room that is already being transcribed returns the running session.
+- Set `max_duration_minutes` to what the task needs (default 60, a LIVE can last hours), and stop the sessions nobody reads any more: `client.stop_tiktok_live_transcription(session_id)`, `vn.stopTikTokLiveTranscription(session_id)`.
+- The event stream carries every session of the account when no `session_id` is given. It reconnects by itself and resumes where it was cut, so no sentence is lost. Simpler alternatives: poll `client.get_tiktok_live_transcription(session_id, after_seq=...)` (`vn.getTikTokLiveTranscription`), or pass a `webhook_url` when starting.
+- `include_partials=True` adds the sentence being said (`partial` events, which can still change); `include_speakers=True` adds a speaker label to each sentence; `language` is the language spoken, when it is known.
+- Guide, with the three ways to read and what ends a session: https://docs.vidnavigator.com/guides/tiktok-live-transcription.md
 
 ## Extraction
 
@@ -147,8 +175,8 @@ Every SDK error extends `VidNavigatorError` and carries `status_code` and a mach
 | 402 | `InsufficientCreditsError`, `StorageQuotaExceededError` (both a `PaymentRequiredError`) | Not enough credits (`insufficient_credits`), or the storage of the plan is full (`storage_quota_exceeded`) |
 | 403 | `AccessDeniedError` | The content needs a login or an age check (`content_restricted`); the plan does not include the endpoint (`access_denied`) |
 | 404 | `NotFoundError` | No transcript, no such video or file, unknown or expired `task_id` |
-| 409 | `ScenesNotAvailableError` | `include_scenes` on an uploaded file whose scenes are not there yet: `scenes_status` says whether to start them or to wait |
-| 429 | `RateLimitExceededError`; `TooManyActiveJobsError` | Too many requests; too many jobs running |
+| 409 | `ScenesNotAvailableError`; `LiveEndedError` | `include_scenes` on an uploaded file whose scenes are not there yet: `scenes_status` says whether to start them or to wait; a LIVE transcription asked on a room that is not on air (`live_ended`) |
+| 429 | `RateLimitExceededError`; `TooManyActiveJobsError`; `TooManyActiveSessionsError` | Too many requests; too many jobs running; too many LIVE rooms transcribed at once for the account (stop one or wait for one to end) |
 | 451 | `GeoRestrictedError` | Content not available in the region |
 | 503 | `SystemOverloadError` | Temporary overload (`system_overload`, retry after `retry_after_seconds`), or the service briefly could not authenticate or bill the request (`service_unavailable`, nothing charged): retry |
 
