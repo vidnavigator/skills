@@ -20,7 +20,7 @@ Or just say it: *"transcribe this Instagram reel and give me the three key point
 | [`watch`](skills/watch/SKILL.md) | `/watch <link> [question]` | Reads what the video says and what it shows, scene by scene, with the text on screen, and answers with timestamps |
 | [`search`](skills/search/SKILL.md) | `/search tiktok <keywords>` | The latest or most liked TikToks for a keyword, by country and period, or the videos of one account, with views, likes, comments and shares. No TikTok login needed |
 | | `/search youtube <request>` | Finds YouTube videos and links the passage that matches: a quote, an explanation, or videos for and against a claim or a post on X |
-| [`tiktok-live`](skills/tiktok-live/SKILL.md) | `/tiktok-live <keywords>` or `/tiktok-live @creator` | The LIVE rooms broadcasting right now for a keyword, and one room with its viewers and latest comments |
+| [`tiktok-live`](skills/tiktok-live/SKILL.md) | `/tiktok-live <keywords>` or `/tiktok-live @creator` | The LIVE rooms broadcasting right now for a keyword, one room with its viewers and latest comments, and what is said in it, as it is said |
 | [`video-dataset`](skills/video-dataset/SKILL.md) | "Give me a CSV of these videos with the brand, the price and the claims" | Finds the videos, extracts the same fields from each one, writes one row per video |
 | [`vidnavigator-api`](skills/vidnavigator-api/SKILL.md) | "Add video transcripts to my app" | Writes code against the VidNavigator API with the Python and JavaScript SDKs |
 

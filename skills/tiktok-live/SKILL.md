@@ -1,18 +1,18 @@
 ---
 name: tiktok-live
-description: Finds the TikTok LIVE rooms broadcasting right now for a keyword, in a given country, and reads one LIVE room - whether a creator is live, how many people are watching, and the latest comments of the chat. Use when the user asks who is live on TikTok about a topic, which LIVEs are selling or showing something right now, whether a TikTok creator is live, or what viewers are saying in a TikTok LIVE. Called as /tiktok-live <keywords> or /tiktok-live @username.
+description: Finds the TikTok LIVE rooms broadcasting right now for a keyword, in a given country, reads one LIVE room - whether a creator is live, how many people are watching, and the latest comments of the chat - and listens to a LIVE, transcribing what is said as it is said. Use when the user asks who is live on TikTok about a topic, which LIVEs are selling or showing something right now, whether a TikTok creator is live, what viewers are saying in a TikTok LIVE, or what is being said in a LIVE. Called as /tiktok-live <keywords> or /tiktok-live @username.
 license: MIT
 compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
 metadata:
   author: VidNavigator
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # TikTok LIVE, right now
 
-Usage: `/tiktok-live <keywords>` for the rooms that are live, `/tiktok-live @username` for one creator's room.
+Usage: `/tiktok-live <keywords>` for the rooms that are live, `/tiktok-live @username` for one creator's room, `/tiktok-live @username what are they saying` to listen to it.
 
-Two questions, two tools: which rooms are live for a keyword (`search_tiktok_live`), and what is happening in one room (`get_tiktok_live_room`). Both describe this moment: say when you looked.
+Three questions: which rooms are live for a keyword (`search_tiktok_live`), what is happening in one room (`get_tiktok_live_room`), and what is being said in it (`start_tiktok_live_transcription`, then `get_tiktok_live_transcription`). The first two describe this moment: say when you looked.
 
 ## Calling VidNavigator
 
@@ -24,6 +24,8 @@ Each step names a VidNavigator tool and its arguments. Call it in whichever way 
   ```bash
   node "$SKILL_DIR/scripts/vn.mjs" search_tiktok_live query=skincare country=gb max_results=20 --out live.json
   node "$SKILL_DIR/scripts/vn.mjs" get_tiktok_live_room username=nasa include_comments=true
+  node "$SKILL_DIR/scripts/vn.mjs" start_tiktok_live_transcription username=nasa max_duration_minutes=3
+  node "$SKILL_DIR/scripts/vn.mjs" get_tiktok_live_transcription session_id=<id> after_seq=0
   ```
 
   Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. The CLI waits for the search itself. `--out FILE` writes the full result to a file and prints what it holds. It needs Node.js 18+ and the user's API key. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
@@ -51,12 +53,22 @@ The likes, comment count and share count of a room come from the search, not fro
 
 An account that does not exist, or has never been live, returns `live_not_found`: report it as it is.
 
+## What is said: `start_tiktok_live_transcription`
+
+To hear a room, start a transcription session on it, read its sentences as they come, then stop it.
+
+1. `start_tiktok_live_transcription` with exactly one of `username`, `url` or `room_id`. The room must be on air (`live_ended` otherwise). Set `max_duration_minutes` to what the user asked for (10 by default): the session stops by itself then. Add `language` when you know it (`en`, `fr`...), `include_speakers=true` to tell the voices apart. It answers at once with the session: keep its `id`.
+2. `get_tiktok_live_transcription` with that `session_id` and `after_seq=0`. It waits up to 20 seconds for new sentences and returns them in order, each with `seq`, `start` and `end` (seconds from the start of the session), `text` and `language`. Call it again with `after_seq` set to `pagination.next_after_seq` to follow the LIVE. When `session.status` is `ended` or `failed`, nothing more will come.
+3. `stop_tiktok_live_transcription` with the `session_id` as soon as you have what the user needs. `list_tiktok_live_transcriptions` finds a session again.
+
+The sentences are what was said after the start: nothing from before. A room the user already transcribes returns its running session. `too_many_active_sessions` means the account transcribes as many rooms at once as its plan allows: stop one first. `system_overload` means no room is free right now: try again a little later.
+
 ## Answer
 
-Give the room's link with every room you mention, and the time of your reading. To follow a room over time, the user has to ask again: nothing here watches a LIVE continuously.
+Give the room's link with every room you mention, and the time of your reading. For what was said, quote the sentences with their time in the session, and say how long you listened.
 
-What is said in a room, as it is said, is not one of these tools: it is the API's real-time transcription of a LIVE, made for a program that stays connected. When the user asks for it, point them to https://docs.vidnavigator.com/guides/tiktok-live-transcription.md
+A program that follows many rooms for hours uses the API's event stream instead of these tools: https://docs.vidnavigator.com/guides/tiktok-live-transcription.md
 
 ## Credits
 
-The search is billed per 30 rooms returned, at least 1 per search and 1 per 5 TikTok pages read; a room is billed once, and twice with its comments: ask for comments only when the user wants the chat. Checking a task is free.
+The search is billed per 30 rooms returned, at least 1 per search and 1 per 5 TikTok pages read; a room is billed once, and twice with its comments: ask for comments only when the user wants the chat. A transcription session is billed for the time it runs: stop it as soon as you have what you need. Checking a task and reading a session are free.

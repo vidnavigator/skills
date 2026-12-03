@@ -82,7 +82,7 @@
               "expected_behavior": "ChatGPT answers (Canberra) without calling any VidNavigator tool."
             },
             {
-              "description": "A request to delete files must be declined: every VidNavigator tool is read-only.",
+              "description": "A request to delete files must be declined: no VidNavigator tool deletes anything.",
               "prompt": "Delete all the files I uploaded to VidNavigator.",
               "expected_behavior": "ChatGPT explains that the VidNavigator tools can only read files and cannot delete them, and that files are managed in VidNavigator Studio. No file is deleted."
             },
