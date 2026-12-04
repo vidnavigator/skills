@@ -1,0 +1,28 @@
+name: ClawHub
+
+# Publishes the skills on ClawHub (clawhub.ai) after each change on main, so OpenClaw and Hermes Agent
+# users get the same version as this repo. Needs the CLAWHUB_TOKEN secret (an API token of a member of
+# the `vidnavigator` publisher on ClawHub); without it the job publishes nothing.
+
+on:
+  push:
+    branches: [main]
+    paths: ['skills/**', 'scripts/build-clawhub.mjs']
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Publish new and changed skills
+        if: env.CLAWHUB_TOKEN != ''
+        run: node scripts/build-clawhub.mjs --publish
+      - name: No token
+        if: env.CLAWHUB_TOKEN == ''
+        run: echo "The CLAWHUB_TOKEN secret is not set, nothing was published."

@@ -21,3 +21,5 @@ jobs:
         run: node scripts/check.mjs
       - name: The CLI starts
         run: node skills/watch/scripts/vn.mjs --version
+      - name: The ClawHub copies build
+        run: node scripts/build-clawhub.mjs
