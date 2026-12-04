@@ -9,7 +9,7 @@
 //   (environment variables, binaries), a nested block the Agent Skills format does not have;
 // - every skill on ClawHub is released under MIT-0, so the `license: MIT` line is left out.
 //
-//   node scripts/build-clawhub.mjs             write dist/clawhub/<slug>/ and print the plan
+//   node scripts/build-clawhub.mjs             write dist/clawhub/<slug>/ and dist/openclaw-plugin/, print the plan
 //   node scripts/build-clawhub.mjs --publish   then publish each skill (needs `clawhub login` or CLAWHUB_TOKEN)
 //   node scripts/build-clawhub.mjs --dry-run   then ask ClawHub what it would publish, without uploading
 
@@ -95,7 +95,47 @@ for (const name of skills) {
   plan.push({ name, slug, version, dir: target, ...listing });
 }
 
+// The same skills as one OpenClaw plugin, @vidnavigator/vidnavigator: a Codex-format bundle (ClawHub and
+// OpenClaw read .codex-plugin/plugin.json) that also brings the hosted MCP server. OpenClaw keeps the
+// `auth` and `oauth` fields of a Codex bundle's .mcp.json, so the server signs the user in with
+// `openclaw mcp login vidnavigator`. A bundle cannot put an API key from the environment into an HTTP
+// header in OpenClaw's own runtime; the skills' CLI still reads VIDNAVIGATOR_API_KEY.
+const PLUGIN = `@${OWNER}/vidnavigator`;
+const pluginDir = join(root, 'dist', 'openclaw-plugin');
+rmSync(pluginDir, { recursive: true, force: true });
+for (const p of plan) cpSync(p.dir, join(pluginDir, 'skills', p.name), { recursive: true });
+mkdirSync(join(pluginDir, 'assets'), { recursive: true });
+cpSync(join(root, '.claude-plugin', 'icon.png'), join(pluginDir, 'assets', 'icon.png'));
+const manifest = JSON.parse(readFileSync(join(root, '.codex-plugin', 'plugin.json'), 'utf8'));
+const pluginVersion = manifest.version;
+manifest.mcpServers = './.mcp.json';
+manifest.interface.longDescription = manifest.interface.longDescription.replace(
+  'Needs a VidNavigator API key in VIDNAVIGATOR_API_KEY.',
+  'Comes with the VidNavigator MCP server: sign in with `openclaw mcp login vidnavigator`. The skills also run with an API key in VIDNAVIGATOR_API_KEY.',
+);
+mkdirSync(join(pluginDir, '.codex-plugin'), { recursive: true });
+writeFileSync(join(pluginDir, '.codex-plugin', 'plugin.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+const mcpServer = { type: 'http', url: 'https://api.vidnavigator.com/mcp/', auth: 'oauth', oauth: { scope: 'mcp offline_access' } };
+writeFileSync(join(pluginDir, '.mcp.json'), `${JSON.stringify({ mcpServers: { vidnavigator: mcpServer } }, null, 2)}\n`);
+writeFileSync(
+  join(pluginDir, 'README.md'),
+  `# VidNavigator for OpenClaw
+
+Online video for your agent: read what is said and shown in a YouTube, TikTok, Instagram, X, Facebook or Vimeo link, search TikTok and YouTube, see who is live on TikTok, and turn many videos into a table.
+
+\`\`\`bash
+openclaw plugins install clawhub:${PLUGIN}
+openclaw mcp login vidnavigator
+\`\`\`
+
+\`login\` prints a link: sign in to VidNavigator and click **Allow**. The plugin brings five skills (\`/watch\`, \`/search\`, \`/tiktok-live\`, \`video-dataset\`, \`vidnavigator-api\`) and the hosted MCP server. The skills can also run with an API key in \`VIDNAVIGATOR_API_KEY\`, created at https://vidnavigator.com/studio/api (free trial).
+
+Source and other agents: https://github.com/vidnavigator/skills. Docs: https://docs.vidnavigator.com/mcp-server#openclaw
+`,
+);
+
 for (const p of plan) console.log(`${p.slug.padEnd(28)} ${p.version.padEnd(8)} ${p.title}`);
+console.log(`${PLUGIN.padEnd(28)} ${pluginVersion.padEnd(8)} OpenClaw plugin (dist/openclaw-plugin)`);
 if (!publish && !dryRun) process.exit(0);
 
 // npx is a .cmd file on Windows, which only a shell can start; the shell then needs values with spaces quoted.
@@ -125,4 +165,19 @@ for (const p of plan) {
   console.log(`\n${p.slug}: ${isNew ? 'new' : known ? `${p.version} already there, publish only if changed` : `publish ${p.version}`}`);
   if (clawhub(args).status !== 0) failed++;
 }
-if (failed) fail(`${failed} skill(s) not published`);
+
+// The plugin takes an explicit version; ClawHub refuses one it already has, so publish only a new one.
+const inspectPlugin = clawhub(['package', 'inspect', PLUGIN, '--json'], { quiet: true });
+if (inspectPlugin.status === 0 && inspectPlugin.stdout.includes(`"${pluginVersion}"`)) {
+  console.log(`\n${PLUGIN}: ${pluginVersion} already published`);
+} else {
+  const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
+  const args = ['package', 'publish', quoted(pluginDir), '--family', 'bundle-plugin', '--name', PLUGIN, '--display-name', 'VidNavigator'];
+  args.push('--owner', OWNER, '--version', pluginVersion, '--changelog', quoted(`Version ${pluginVersion} from github.com/vidnavigator/skills`));
+  args.push('--topics', 'video,youtube,tiktok,transcription,mcp', '--source-repo', 'vidnavigator/skills', '--source-path', '.');
+  if (commit) args.push('--source-commit', commit);
+  if (dryRun) args.push('--dry-run');
+  console.log(`\n${PLUGIN}: publish ${pluginVersion}`);
+  if (clawhub(args).status !== 0) failed++;
+}
+if (failed) fail(`${failed} package(s) not published`);

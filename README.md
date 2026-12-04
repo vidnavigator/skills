@@ -84,13 +84,16 @@ Skills installed with `npx skills add` are stored by name, so a second skill wit
 
 ### OpenClaw
 
-The skills are published on [ClawHub](https://clawhub.ai/vidnavigator), as `vidnavigator-watch`, `vidnavigator-search`, `vidnavigator-tiktok-live`, `vidnavigator-video-dataset` and `vidnavigator-api`:
+The VidNavigator plugin on [ClawHub](https://clawhub.ai/vidnavigator) brings the five skills and the MCP server in one install. Sign in with your VidNavigator account while the Gateway runs:
 
 ```bash
-openclaw skills install @vidnavigator/vidnavigator-watch
+openclaw plugins install clawhub:@vidnavigator/vidnavigator
+openclaw mcp login vidnavigator
 ```
 
-They declare `VIDNAVIGATOR_API_KEY` as their API key: set it as above, or save it in `~/.config/vidnavigator/api_key`.
+`login` prints a link: sign in and click **Allow**. The skills can also run with an API key in `VIDNAVIGATOR_API_KEY` (or `~/.config/vidnavigator/api_key`), as above.
+
+To add one skill only, install it on its own, for example `openclaw skills install @vidnavigator/vidnavigator-watch` (`vidnavigator-search`, `vidnavigator-tiktok-live`, `vidnavigator-video-dataset`, `vidnavigator-api`).
 
 ### Hermes Agent
 
