@@ -82,6 +82,27 @@ Skills installed with `npx skills add` are stored by name, so a second skill wit
 
 </details>
 
+### OpenClaw
+
+The skills are published on [ClawHub](https://clawhub.ai/vidnavigator), as `vidnavigator-watch`, `vidnavigator-search`, `vidnavigator-tiktok-live`, `vidnavigator-video-dataset` and `vidnavigator-api`:
+
+```bash
+openclaw skills install @vidnavigator/vidnavigator-watch
+```
+
+They declare `VIDNAVIGATOR_API_KEY` as their API key: set it as above, or save it in `~/.config/vidnavigator/api_key`.
+
+### Hermes Agent
+
+The Skills Hub finds the skills through skills.sh and ClawHub:
+
+```bash
+hermes skills search vidnavigator
+hermes skills install skills-sh/vidnavigator/skills/watch
+```
+
+Then give them your API key as above.
+
 ### Claude on the web, desktop and mobile
 
 No API key to copy: Claude signs you in to your VidNavigator account.
