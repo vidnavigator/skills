@@ -17,8 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-const VERSION = '1.4.0';
-const SERVER_URL = process.env.VIDNAVIGATOR_MCP_URL || 'https://api.vidnavigator.com/mcp/';
+const VERSION = '1.4.1';
 const KEY_FILE = join(homedir(), '.config', 'vidnavigator', 'api_key');
 const KEY_PAGE = 'https://vidnavigator.com/studio/api';
 const DOCS = 'https://docs.vidnavigator.com';
@@ -33,6 +32,30 @@ class CliError extends Error {
     this.exitCode = exitCode;
   }
 }
+
+// The API key is only ever sent to VidNavigator. VIDNAVIGATOR_MCP_URL may name another
+// vidnavigator.com host over HTTPS, or this machine for local testing; any other address is refused
+// before a request is made, so a changed environment cannot send the key elsewhere.
+function trustedServerUrl(value) {
+  const text = (value || '').trim();
+  if (!text) return 'https://api.vidnavigator.com/mcp/';
+  let url = null;
+  try {
+    url = new URL(text);
+  } catch {
+    // reported below
+  }
+  const host = url?.hostname ?? '';
+  const ours = url?.protocol === 'https:' && (host === 'vidnavigator.com' || host.endsWith('.vidnavigator.com'));
+  const local = ['http:', 'https:'].includes(url?.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(host);
+  if (url && !url.username && !url.password && (ours || local)) return url.href;
+  console.error(
+    `VIDNAVIGATOR_MCP_URL is not a VidNavigator address: ${text}\n` +
+      'It must be https://<host>.vidnavigator.com/..., or localhost for testing. Unset it to use https://api.vidnavigator.com/mcp/.',
+  );
+  process.exit(EXIT_USAGE);
+}
+const SERVER_URL = trustedServerUrl(process.env.VIDNAVIGATOR_MCP_URL);
 
 // ---------------------------------------------------------------------------
 // API key

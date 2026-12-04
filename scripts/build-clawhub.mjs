@@ -48,7 +48,7 @@ const WITH_CLI = `  openclaw:
         description: VidNavigator API key (starts with vna_), created at https://vidnavigator.com/studio/api. The bundled CLI also reads it from ~/.config/vidnavigator/api_key and sends it only to api.vidnavigator.com.
       - name: VIDNAVIGATOR_MCP_URL
         required: false
-        description: Another MCP endpoint for the bundled CLI. Defaults to https://api.vidnavigator.com/mcp/.
+        description: Another VidNavigator MCP endpoint for the bundled CLI, https on a vidnavigator.com host or localhost for testing; any other address is refused. Defaults to https://api.vidnavigator.com/mcp/.
     emoji: "🎬"
     homepage: https://github.com/vidnavigator/skills
 `;
