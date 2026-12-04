@@ -10,14 +10,15 @@
 //   node vn.mjs help <tool>      a tool's arguments
 //   node vn.mjs setup            check the API key, the connection and the credit balance
 //
-// This file is copied into each skill's scripts/ folder (a skill is installed as one folder).
-// Edit skills/watch/scripts/vn.mjs, then run `node scripts/sync-cli.mjs`.
+// Each skill that calls VidNavigator ships the same file, because a skill is installed as one folder.
+// Its source is skills/watch/scripts/vn.mjs in github.com/vidnavigator/skills. At run time it reads
+// the API key and writes only the output files named with --out or --transcript.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-const VERSION = '1.4.1';
+const VERSION = '1.4.2';
 const KEY_FILE = join(homedir(), '.config', 'vidnavigator', 'api_key');
 const KEY_PAGE = 'https://vidnavigator.com/studio/api';
 const DOCS = 'https://docs.vidnavigator.com';
@@ -101,6 +102,8 @@ async function rpc(method, params, apiKey) {
       headers,
       body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method, params: params || {} }),
       signal: AbortSignal.timeout(180_000),
+      // A redirect would carry the X-API-Key header to its target: refuse it, the server never redirects.
+      redirect: 'error',
     });
   } catch (error) {
     const reason = error?.name === 'TimeoutError' ? 'no answer after 180 seconds' : error?.cause?.message || error?.message;
