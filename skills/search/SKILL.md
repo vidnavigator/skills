@@ -48,7 +48,7 @@ Always set `max_results` to what the request needs (20 for a quick look, 100 for
 | Popular or viral videos | `sort_by=most_liked`, or a floor with `min_likes` / `min_views` |
 | Popular over a period | `sort_by=most_liked` with `published_within`: `past_24_hours`, `this_week`, `this_month`, `last_3_months` or `last_6_months` |
 | A topic, with no time or popularity angle | the query alone |
-| A market | `country`: two letters, about 130 countries, default `gb`. `us` is not available. |
+| A market | `country`: two letters, about 130 countries, default `ca`. `us` is not available. |
 
 Do not combine `published_within` with `after_datetime`. Leave `parallel_search_slices` alone unless the user needs more than about 120 videos.
 

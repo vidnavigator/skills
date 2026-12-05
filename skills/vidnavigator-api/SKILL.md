@@ -189,5 +189,5 @@ Waiting for a job that outlasts its timeout raises `TaskTimeoutError`: the job k
 - Test with one short video before a batch, and bound every search with `max_results`.
 - Pass `include_usage=True` to see what a call consumed; what each operation costs: https://docs.vidnavigator.com/api-reference/usage-costs.md
 - Rate limits: https://docs.vidnavigator.com/api-reference/rate-limiting.md. On `429`, wait and retry.
-- TikTok search takes a `country` (default `gb`, `us` not available); TikTok LIVE search takes one too (default `us`).
+- TikTok search takes a `country` (default `ca`, `us` not available); TikTok LIVE search takes one too (default `us`).
 - For an agent rather than code, the same operations are served as MCP tools at `https://api.vidnavigator.com/mcp/`: https://docs.vidnavigator.com/mcp-server.md

@@ -70,9 +70,9 @@
             },
             {
               "description": "Search TikTok by keyword, country, period and popularity.",
-              "prompt": "Find the five most liked TikToks about creatine gummies this month in the UK.",
+              "prompt": "Find the five most liked TikToks about creatine gummies this month in Canada.",
               "tools_triggered": "search_tiktok, get_task_status",
-              "expected_behavior": "search_tiktok runs with sort_by most_liked, a one-month window and country gb; get_task_status returns the videos. ChatGPT gives a table of five TikToks with link, creator, date, views and likes, and states the query, country and period it searched."
+              "expected_behavior": "search_tiktok runs with sort_by most_liked, a one-month window and country ca; get_task_status returns the videos. ChatGPT gives a table of five TikToks with link, creator, date, views and likes, and states the query, country and period it searched."
             }
           ],
           "negative": [
