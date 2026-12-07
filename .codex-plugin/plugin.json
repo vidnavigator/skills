@@ -1,7 +1,7 @@
 {
   "name": "vidnavigator",
-  "version": "1.4.2",
-  "description": "Video skills for your agent: read what is said and shown in any online video, find the moment someone said something, search TikTok and TikTok LIVE, and turn hundreds of videos into a spreadsheet. YouTube, TikTok, Instagram, X, Facebook, Vimeo and more. Nothing to install locally: no yt-dlp, no ffmpeg.",
+  "version": "1.6.0",
+  "description": "Video skills for your agent: read what is said and shown in any online video, find the moment someone said something, search YouTube and TikTok, see who is live on both and hear what a live says as it is said, and turn hundreds of videos into a spreadsheet. YouTube, TikTok, Instagram, X, Facebook, Vimeo and more. Nothing to install locally: no yt-dlp, no ffmpeg.",
   "author": {
     "name": "VidNavigator",
     "email": "support@vidnavigator.com",
@@ -19,13 +19,14 @@
     "transcript",
     "transcription",
     "tiktok-search",
+    "live-transcription",
     "data-extraction"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "VidNavigator",
     "shortDescription": "Give your agent online video: paste a link and ask, search TikTok, build datasets.",
-    "longDescription": "Skills that read what is said in online videos (YouTube, TikTok, Instagram, X, Facebook, Vimeo and more), find the moment someone said something, search TikTok and TikTok LIVE, and extract the same fields from hundreds of videos into a file. The videos are read by the VidNavigator API, so nothing is downloaded or installed locally. Needs a VidNavigator API key in VIDNAVIGATOR_API_KEY.",
+    "longDescription": "Skills that read what is said in online videos (YouTube, TikTok, Instagram, X, Facebook, Vimeo and more), find the moment someone said something, search YouTube and TikTok, find the YouTube and TikTok lives on air and transcribe what they say as it is said, and extract the same fields from hundreds of videos into a file. The videos are read by the VidNavigator API, so nothing is downloaded or installed locally. Needs a VidNavigator API key in VIDNAVIGATOR_API_KEY.",
     "developerName": "VidNavigator",
     "category": "Productivity",
     "capabilities": [

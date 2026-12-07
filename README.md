@@ -6,7 +6,9 @@
 /watch https://www.youtube.com/watch?v=jNQXAC9IVRw what does he say about the elephants?
 /search tiktok creatine gummies, most liked this week in the UK
 /search youtube Neil deGrasse Tyson explains gravity
+/search youtube the latest videos of @FRANCE24
 /tiktok-live skincare
+/youtube-live election results
 ```
 
 Or just say it: *"transcribe this Instagram reel and give me the three key points"*, *"take these 80 TikToks and give me a CSV with the product, the price and the claims"*.
@@ -19,8 +21,9 @@ Or just say it: *"transcribe this Instagram reel and give me the three key point
 |---|---|---|
 | [`watch`](skills/watch/SKILL.md) | `/watch <link> [question]` | Reads what the video says and what it shows, scene by scene, with the text on screen, and answers with timestamps |
 | [`search`](skills/search/SKILL.md) | `/search tiktok <keywords>` | The latest or most liked TikToks for a keyword, by country and period, or the videos of one account, with views, likes, comments and shares. No TikTok login needed |
-| | `/search youtube <request>` | Finds YouTube videos and links the passage that matches: a quote, an explanation, or videos for and against a claim or a post on X |
+| | `/search youtube <request>` | YouTube's own results for a query (recent uploads, Shorts, long videos, by country) or the videos of a channel, in a fast list; or the videos that match by what they say, with a link to the passage: a quote, an explanation, or videos for and against a claim or a post on X |
 | [`tiktok-live`](skills/tiktok-live/SKILL.md) | `/tiktok-live <keywords>` or `/tiktok-live @creator` | The LIVE rooms broadcasting right now for a keyword, one room with its viewers and latest comments, and what is said in it, as it is said |
+| [`youtube-live`](skills/youtube-live/SKILL.md) | `/youtube-live <keywords>`, `/youtube-live @channel` or `/youtube-live <link>` | The YouTube broadcasts live right now for a keyword, with their viewers, and what is said in a live, as it is said |
 | [`video-dataset`](skills/video-dataset/SKILL.md) | "Give me a CSV of these videos with the brand, the price and the claims" | Finds the videos, extracts the same fields from each one, writes one row per video |
 | [`vidnavigator-api`](skills/vidnavigator-api/SKILL.md) | "Add video transcripts to my app" | Writes code against the VidNavigator API with the Python and JavaScript SDKs |
 
@@ -78,13 +81,13 @@ Then install **VidNavigator** from `/plugins`, and set `VIDNAVIGATOR_API_KEY` as
 <details>
 <summary>Already have a skill named <code>watch</code> or <code>search</code>?</summary>
 
-Skills installed with `npx skills add` are stored by name, so a second skill with the same name replaces the first. Install only the one you want with `--skill`, for example `npx skills add vidnavigator/skills -g --skill tiktok-live`. In Claude Code the plugin keeps its own names (`/vidnavigator:watch`), so nothing is replaced.
+Skills installed with `npx skills add` are stored by name, so a second skill with the same name replaces the first. Install only the one you want with `--skill`, for example `npx skills add vidnavigator/skills -g --skill tiktok-live` or `npx skills add vidnavigator/skills -g --skill youtube-live`. In Claude Code the plugin keeps its own names (`/vidnavigator:watch`), so nothing is replaced.
 
 </details>
 
 ### OpenClaw
 
-The VidNavigator plugin on [ClawHub](https://clawhub.ai/vidnavigator) brings the five skills and the MCP server in one install. Sign in with your VidNavigator account while the Gateway runs:
+The VidNavigator plugin on [ClawHub](https://clawhub.ai/vidnavigator) brings the six skills and the MCP server in one install. Sign in with your VidNavigator account while the Gateway runs:
 
 ```bash
 openclaw plugins install clawhub:@vidnavigator/vidnavigator
@@ -93,7 +96,7 @@ openclaw mcp login vidnavigator
 
 `login` prints a link: sign in and click **Allow**. The skills can also run with an API key in `VIDNAVIGATOR_API_KEY` (or `~/.config/vidnavigator/api_key`), as above.
 
-To add one skill only, install it on its own, for example `openclaw skills install @vidnavigator/vidnavigator-watch` (`vidnavigator-search`, `vidnavigator-tiktok-live`, `vidnavigator-video-dataset`, `vidnavigator-api`).
+To add one skill only, install it on its own, for example `openclaw skills install @vidnavigator/vidnavigator-youtube-live` (`vidnavigator-watch`, `vidnavigator-search`, `vidnavigator-tiktok-live`, `vidnavigator-video-dataset`, `vidnavigator-api`).
 
 ### Hermes Agent
 
@@ -102,9 +105,10 @@ The Skills Hub finds the skills through skills.sh and ClawHub:
 ```bash
 hermes skills search vidnavigator
 hermes skills install skills-sh/vidnavigator/skills/watch
+hermes skills install skills-sh/vidnavigator/skills/youtube-live
 ```
 
-Then give them your API key as above.
+Install the others the same way (`search`, `tiktok-live`, `video-dataset`). Then give them your API key as above.
 
 ### Claude on the web, desktop and mobile
 
@@ -200,6 +204,7 @@ node skills/watch/scripts/vn.mjs setup
 - It reads what is **said** in a video (the platform's captions, or speech-to-text when there are none) and the video's details: title, creator, date, views, likes.
 - `/watch` also reads what is **shown**: the scenes, each with a description of the picture and the text on screen. The picture is followed scene by scene, so something visible for an instant can be missed. `video-dataset` reads it too when a column is on screen and not said (`include_scenes`). The other skills work from what is said.
 - A live stream, or a clip of a few seconds, has no picture to read; `/watch` then answers from the speech.
+- A broadcast that is live now is heard as it happens: `/youtube-live` and `/tiktok-live` transcribe what is said, as it is said. A YouTube live restricted to members or by age cannot be transcribed.
 - A private, deleted, age-restricted or region-locked video returns an error, which the agent reports as it is.
 - A video without captions is transcribed from its audio, on YouTube as on every other platform.
 

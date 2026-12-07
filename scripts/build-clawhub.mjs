@@ -31,11 +31,12 @@ const LISTING = {
   watch: { title: 'VidNavigator Watch', categories: 'research,creative', topics: 'video,youtube,tiktok,instagram,transcription' },
   search: { title: 'VidNavigator Search', categories: 'research', topics: 'video-search,tiktok,youtube,social-media,transcription' },
   'tiktok-live': { title: 'VidNavigator TikTok LIVE', categories: 'research,communication', topics: 'tiktok,tiktok-live,live-streaming,transcription,social-listening' },
+  'youtube-live': { title: 'VidNavigator YouTube Live', categories: 'research,communication', topics: 'youtube,youtube-live,live-streaming,transcription,social-listening' },
   'video-dataset': { title: 'VidNavigator Video Dataset', categories: 'research,automation', topics: 'video,data-extraction,tiktok,youtube,csv' },
   'vidnavigator-api': { title: 'VidNavigator API', categories: 'development,integrations', topics: 'video,transcription,api,sdk,youtube' },
 };
 
-// Declared to ClawHub's scan. The CLI bundled with four skills reads the key from VIDNAVIGATOR_API_KEY
+// Declared to ClawHub's scan. The CLI bundled with five skills reads the key from VIDNAVIGATOR_API_KEY
 // (or ~/.config/vidnavigator/api_key) and the endpoint from VIDNAVIGATOR_MCP_URL, and runs on Node.js.
 const WITH_CLI = `  openclaw:
     primaryEnv: VIDNAVIGATOR_API_KEY
@@ -121,14 +122,14 @@ writeFileSync(
   join(pluginDir, 'README.md'),
   `# VidNavigator for OpenClaw
 
-Online video for your agent: read what is said and shown in a YouTube, TikTok, Instagram, X, Facebook or Vimeo link, search TikTok and YouTube, see who is live on TikTok, and turn many videos into a table.
+Online video for your agent: read what is said and shown in a YouTube, TikTok, Instagram, X, Facebook or Vimeo link, search TikTok and YouTube, see who is live on TikTok and YouTube and hear what they say, and turn many videos into a table.
 
 \`\`\`bash
 openclaw plugins install clawhub:${PLUGIN}
 openclaw mcp login vidnavigator
 \`\`\`
 
-\`login\` prints a link: sign in to VidNavigator and click **Allow**. The plugin brings five skills (\`/watch\`, \`/search\`, \`/tiktok-live\`, \`video-dataset\`, \`vidnavigator-api\`) and the hosted MCP server. The skills can also run with an API key in \`VIDNAVIGATOR_API_KEY\`, created at https://vidnavigator.com/studio/api (free trial).
+\`login\` prints a link: sign in to VidNavigator and click **Allow**. The plugin brings six skills (\`/watch\`, \`/search\`, \`/tiktok-live\`, \`/youtube-live\`, \`video-dataset\`, \`vidnavigator-api\`) and the hosted MCP server. The skills can also run with an API key in \`VIDNAVIGATOR_API_KEY\`, created at https://vidnavigator.com/studio/api (free trial).
 
 Source and other agents: https://github.com/vidnavigator/skills. Docs: https://docs.vidnavigator.com/mcp-server#openclaw
 `,

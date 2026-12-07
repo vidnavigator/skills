@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vidnavigator",
   "version": "1.0.0",
-  "description": "Read what is said in online videos, search YouTube and TikTok, and extract structured data from videos, through the hosted VidNavigator MCP server.",
+  "description": "Read what is said in online videos, search YouTube and TikTok, transcribe YouTube and TikTok lives as they are said, and extract structured data from videos, through the hosted VidNavigator MCP server.",
   "author": {
     "name": "VidNavigator",
     "email": "support@vidnavigator.com",
@@ -17,7 +17,7 @@
       "interface": {
         "displayName": "VidNavigator",
         "shortDescription": "Read and search online videos",
-        "longDescription": "VidNavigator lets ChatGPT read what is said in online videos, and the data around them.\n\nShare a link and ask: ChatGPT reads the transcript of a YouTube, TikTok, Instagram, X, Facebook, Vimeo, Dailymotion, Loom, Rumble or Snapchat video and answers with timestamps. When a video has no captions, VidNavigator transcribes its audio, whatever its length.\n\nWhat ChatGPT can do with it:\n- Transcripts and speech-to-text: the full text of a video, as timestamped segments.\n- Summaries and questions: a summary, the people and subjects mentioned, or the answer to a question with the passage it comes from.\n- Structured data: the fields you define (product, price, claims, sentiment...) extracted from one video or from many, ready for a table.\n- YouTube search: videos ranked by how well their content matches a request, with the moment that matches, including videos that support or contradict a claim.\n- TikTok research: keyword search by country, period and popularity, the videos of an account, the LIVE rooms broadcasting right now and their latest comments.\n- Posts on X: the claim a post makes, including its attached video or images.\n- Your files: search, summarize and extract data from the audio and video files you uploaded to VidNavigator.\n\nVidNavigator reads speech, video details (title, creator, date, views) and, when asked, what a video shows: its scenes and the text on screen, so silent footage is in reach too.\n\nYou connect by signing in to your VidNavigator account and allowing ChatGPT. Every tool is read-only: ChatGPT cannot upload, change or delete anything in your account, and you can end the connection at any time in VidNavigator Studio.",
+        "longDescription": "VidNavigator lets ChatGPT read what is said in online videos, and the data around them.\n\nShare a link and ask: ChatGPT reads the transcript of a YouTube, TikTok, Instagram, X, Facebook, Vimeo, Dailymotion, Loom, Rumble or Snapchat video and answers with timestamps. When a video has no captions, VidNavigator transcribes its audio, whatever its length.\n\nWhat ChatGPT can do with it:\n- Transcripts and speech-to-text: the full text of a video, as timestamped segments.\n- Summaries and questions: a summary, the people and subjects mentioned, or the answer to a question with the passage it comes from.\n- Structured data: the fields you define (product, price, claims, sentiment...) extracted from one video or from many, ready for a table.\n- YouTube search: YouTube's own results for a query, filtered by upload date, length, Shorts and country, the videos of a channel, and videos ranked by how well their content matches a request, with the moment that matches, including videos that support or contradict a claim.\n- TikTok research: keyword search by country, period and popularity, the videos of an account, the LIVE rooms broadcasting right now and their latest comments.\n- Lives: the YouTube broadcasts and TikTok LIVE rooms on air right now, and what is said in a YouTube or TikTok live, transcribed as it is said.\n- Posts on X: the claim a post makes, including its attached video or images.\n- Your files: search, summarize and extract data from the audio and video files you uploaded to VidNavigator.\n\nVidNavigator reads speech, video details (title, creator, date, views) and, when asked, what a video shows: its scenes and the text on screen, so silent footage is in reach too.\n\nYou connect by signing in to your VidNavigator account and allowing ChatGPT. ChatGPT cannot upload, change or delete your files: the only tools that change anything start and stop a live transcription. You can end the connection at any time in VidNavigator Studio.",
         "developerName": "VidNavigator",
         "category": "Productivity",
         "capabilities": [
@@ -26,7 +26,10 @@
           "Summarize a video or answer a question about it, with timestamps",
           "Extract structured data from videos",
           "Search YouTube for videos and the moment that matches",
+          "List YouTube's results for a query, and the videos of a channel",
           "Search TikTok videos, accounts and LIVE rooms",
+          "Find the YouTube and TikTok lives on air now",
+          "Transcribe a YouTube or TikTok live as it is said",
           "Search, summarize and extract data from your uploaded audio and video files"
         ],
         "websiteURL": "https://vidnavigator.com",
@@ -96,7 +99,7 @@
         "demo_recording_url": "https://youtu.be/I6J36df1rVI"
       },
       "publication": {
-        "release_notes": "First release: transcripts, speech-to-text, scene-by-scene watching, summaries and questions, structured data extraction, YouTube and TikTok search, TikTok LIVE, posts on X, and uploaded files."
+        "release_notes": "First release: transcripts, speech-to-text, scene-by-scene watching, summaries and questions, structured data extraction, YouTube and TikTok search, YouTube lists (search results and channels), YouTube and TikTok lives (search and real-time transcription), posts on X, and uploaded files."
       }
     }
   }
