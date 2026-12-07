@@ -79,7 +79,7 @@ Three tools, for three kinds of request:
 
 ### YouTube's own results: `search_youtube`
 
-The results YouTube gives for a query, in YouTube's order. Nothing is read or ranked by content, so it is fast and costs little.
+The results YouTube gives for a query, as YouTube lists them. Nothing is read or ranked by content, so it is fast and costs little.
 
 - `query`: the keywords, as a YouTube user types them.
 - `max_results`: 1 to 100 (20 by default). For more, pass the `next_cursor` of the answer as `cursor`; it is `null` when YouTube has no more. YouTube may return a video again on a later page: drop the repeats by `id`.
@@ -88,12 +88,13 @@ The results YouTube gives for a query, in YouTube's order. Nothing is read or ra
 | The user asks for | Set |
 |---|---|
 | Recent videos: "this week", "today", "in the last hour" | `upload_date`: `hour`, `today`, `week`, `month` or `year` |
+| The most viewed | `focus=popularity` (`relevance`, YouTube's own order, by default) |
 | No Shorts, or Shorts only | `type=videos` or `type=shorts` (`all` by default: YouTube mixes them). `include_shorts=false` also leaves Shorts out |
 | Short or long videos | `length`: `short` (under 3 minutes), `medium` (3 to 20 minutes) or `long` (over 20 minutes) |
 | Videos with subtitles, in HD or 4K, under Creative Commons | `features`, for example `subtitles`, `hd`, `4k` or `creative_commons`: a video must have them all |
 | A market | `country`: two letters, `us` by default. YouTube ranks its results for that country |
 
-Each result has `id`, `title`, `url`, `channel`, `channel_url`, `duration` (seconds), `views`, `published_text`, `description` (the excerpt YouTube shows) and the flags `is_short`, `is_live` and `is_upcoming`. `views` is rounded above 1,000, as YouTube shows it. `published_text` is the age YouTube writes, in English and relative to now (`3 days ago`); for the exact date of one video, call `get_video_transcript` with `metadata_only=true`. A Short found by a search has no `duration` and no `channel`. The results keep YouTube's order: for "the most viewed", sort them by `views` yourself and say that you sorted what the search returned.
+Each result has `id`, `title`, `url`, `channel`, `channel_url`, `duration` (seconds), `views`, `published_text`, `description` (the excerpt YouTube shows) and the flags `is_short`, `is_live` and `is_upcoming`. `views` is rounded above 1,000, as YouTube shows it. `published_text` is the age YouTube writes, in English and relative to now (`3 days ago`); for the exact date of one video, call `get_video_transcript` with `metadata_only=true`. A Short found by a search has no `duration` and no `channel`.
 
 ### One channel: `get_youtube_channel_videos`
 
