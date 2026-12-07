@@ -11,7 +11,7 @@
     {
       "name": "vidnavigator",
       "source": "./",
-      "description": "Video skills and the hosted VidNavigator MCP server: /watch any online video and get answers with timestamps, /search TikTok and YouTube, see who is live on TikTok, and build datasets from videos.",
+      "description": "Video skills and the hosted VidNavigator MCP server: /watch any online video and get answers with timestamps, /search TikTok and YouTube, see who is live on TikTok and YouTube and hear what they say, and build datasets from videos.",
       "category": "productivity",
       "homepage": "https://github.com/vidnavigator/skills"
     }
