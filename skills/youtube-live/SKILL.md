@@ -1,18 +1,18 @@
 ---
 name: youtube-live
-description: Finds the YouTube broadcasts that are live right now for a keyword, in YouTube's order or most watched first, and listens to a YouTube live - a live video, or the live a channel is broadcasting now - transcribing what is said as it is said. Use when the user asks what is live on YouTube about a topic, which YouTube live streams have the most viewers right now, or what is being said in a YouTube live stream or in a channel's live. Called as /youtube-live <keywords>, /youtube-live @channel or /youtube-live <link>.
+description: Finds the YouTube broadcasts that are live right now for a keyword, in YouTube's order or most watched first, reads one YouTube live - whether a channel is live now or has a live scheduled, how many people are watching, its likes, the channel and its subscribers, the latest chat messages and the pinned one - and listens to a live, transcribing what is said as it is said. Use when the user asks what is live on YouTube about a topic, which YouTube live streams have the most viewers right now, whether a YouTube channel is live, how many people watch a YouTube live, what viewers are saying in its chat, or what is being said in a YouTube live stream or in a channel's live. Called as /youtube-live <keywords>, /youtube-live @channel or /youtube-live <link>.
 license: MIT
 compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
 metadata:
   author: VidNavigator
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # YouTube lives, right now
 
-Usage: `/youtube-live <keywords>` for the broadcasts that are live now, `/youtube-live @channel` or `/youtube-live <link>` to listen to a live, `/youtube-live @channel what are they saying` to listen and answer.
+Usage: `/youtube-live <keywords>` for the broadcasts that are live now, `/youtube-live @channel` or `/youtube-live <link>` for one live (is it on air, its viewers, its chat), `/youtube-live @channel what are they saying` to listen to it and answer.
 
-Two questions: which lives are on air for a keyword (`search_youtube_live`), and what is being said in one (`start_youtube_live_transcription`, then `get_youtube_live_transcription`). The search describes this moment: say when you looked.
+Three questions: which lives are on air for a keyword (`search_youtube_live`), what is happening in one live (`get_youtube_live_info`), and what is being said in it (`start_youtube_live_transcription`, then `get_youtube_live_transcription`). The first two describe this moment: say when you looked.
 
 ## Calling VidNavigator
 
@@ -23,6 +23,7 @@ Each step names a VidNavigator tool and its arguments. Call it in whichever way 
 
   ```bash
   node "$SKILL_DIR/scripts/vn.mjs" search_youtube_live query="breaking news" focus=popularity max_results=20 --out lives.json
+  node "$SKILL_DIR/scripts/vn.mjs" get_youtube_live_info channel="https://www.youtube.com/@NASA" include_comments=true
   node "$SKILL_DIR/scripts/vn.mjs" start_youtube_live_transcription channel="https://www.youtube.com/@NASA" max_duration_minutes=3
   node "$SKILL_DIR/scripts/vn.mjs" get_youtube_live_transcription session_id=<id> after_seq=0
   node "$SKILL_DIR/scripts/vn.mjs" stop_youtube_live_transcription session_id=<id>
@@ -44,6 +45,18 @@ Each broadcast has `id` (its video ID), `title`, `url`, `channel`, `channel_url`
 Zero broadcasts is a valid answer: nothing is live for that keyword at this moment. Say so, and offer another keyword or country rather than retrying the same search.
 
 This tool finds lives by keyword. The recorded videos of a channel and YouTube's search results are the `search` skill.
+
+## One live: `get_youtube_live_info`
+
+Pass exactly one of `channel` (its `@handle`, its link or its `UC...` ID: the live it broadcasts now or, when it is not live, the one it has scheduled), `url` (the live's link, or a channel's link) or `video_id` (the `id` of a `search_youtube_live` result). It answers at once, with no task. Use it when the question is about the live itself rather than what is said in it.
+
+- **Is this channel live?** `live.status` is `live` (on air), `upcoming` (scheduled, not started) or `ended`. `date_text` is YouTube's own line: `Started streaming 5 hours ago`, `Scheduled for Dec 10, 2026`.
+- **How is it going?** `viewers` (the people watching now, the exact count; only while on air), `likes`, `title`, `description`, and the channel: `channel`, `channel_url`, `channel_subscribers` (rounded above 1,000, as YouTube shows it) and `channel_verified`. `views` comes only once the live has ended.
+- **What is the chat saying?** Add `include_comments=true`: the latest messages, newest first (YouTube keeps about 70; `comments_limit` caps them, 100 by default), each with `author`, `text`, `created_at`, `type` (`text`, `super_chat`, `super_sticker` or `membership`), `amount` (what a Super Chat or Super Sticker paid) and `badges` (`owner`, `moderator`, `member`, `verified`), plus `pinned_comment` (`author`, `text`). A live that has ended, or whose chat is off (`chat_enabled` false), has no messages. The call costs the same with or without the chat.
+
+When a channel broadcasts several lives at once, `channel` gives the one YouTube shows at its `/live` address: pass a `video_id` for another.
+
+A video that was never a live (a premiere included), or a channel with no live now or scheduled, returns `live_not_found`: report it as it is. `youtube_unavailable` means YouTube did not answer: one try a little later is enough.
 
 ## What is said: `start_youtube_live_transcription`
 
@@ -71,10 +84,10 @@ A video that is not live now, a live that has ended included, is read from its t
 
 ## Answer
 
-Give the live's link and its channel with every broadcast you mention, its viewers, and the time of your reading. For what was said, quote the sentences with their time in the session, and say how long you listened.
+Give the live's link and its channel with every broadcast you mention, its viewers, and the time of your reading. For the chat, quote the messages with their author and time, and say that only the latest ones can be read. For what was said, quote the sentences with their time in the session, and say how long you listened.
 
 A program that follows many lives for hours uses the API's event stream instead of these tools: https://docs.vidnavigator.com/guides/youtube-live-transcription.md
 
 ## Credits
 
-The search is billed per 30 broadcasts returned, at least 1 per call and 1 per 5 YouTube pages read. A transcription session is billed for the time it runs, plus one lookup of the live when it starts: stop it as soon as you have what you need. A session that does not start is not billed. Reading a session is free.
+The search is billed per 30 broadcasts returned, at least 1 per call and 1 per 5 YouTube pages read. Reading one live is billed once, with or without its chat, and not when the live is not found. A transcription session is billed for the time it runs, plus one lookup of the live when it starts: stop it as soon as you have what you need. A session that does not start is not billed. Reading a session is free.

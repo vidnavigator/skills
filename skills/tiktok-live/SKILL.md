@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
 metadata:
   author: VidNavigator
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # TikTok LIVE, right now
@@ -71,4 +71,4 @@ A program that follows many rooms for hours uses the API's event stream instead 
 
 ## Credits
 
-The search is billed per 30 rooms returned, at least 1 per search and 1 per 5 TikTok pages read; a room is billed once, and twice with its comments: ask for comments only when the user wants the chat. A transcription session is billed for the time it runs: stop it as soon as you have what you need. Checking a task and reading a session are free.
+The search is billed per 30 rooms returned, at least 1 per search and 1 per 5 TikTok pages read; a room is billed once, with or without its comments. A transcription session is billed for the time it runs: stop it as soon as you have what you need. Checking a task and reading a session are free.

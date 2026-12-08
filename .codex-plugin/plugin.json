@@ -1,6 +1,6 @@
 {
   "name": "vidnavigator",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Video skills for your agent: read what is said and shown in any online video, find the moment someone said something, search YouTube and TikTok, see who is live on both and hear what a live says as it is said, and turn hundreds of videos into a spreadsheet. YouTube, TikTok, Instagram, X, Facebook, Vimeo and more. Nothing to install locally: no yt-dlp, no ffmpeg.",
   "author": {
     "name": "VidNavigator",
