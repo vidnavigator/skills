@@ -3,7 +3,7 @@
   "name": "io.github.vidnavigator/mcp",
   "title": "VidNavigator",
   "description": "Transcripts, search and structured data from YouTube, TikTok, Instagram, X and other videos.",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "repository": {
     "url": "https://github.com/vidnavigator/skills",
     "source": "github"
