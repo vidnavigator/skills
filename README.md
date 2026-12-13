@@ -7,6 +7,7 @@
 /search tiktok creatine gummies, most liked this week in the UK
 /search youtube Neil deGrasse Tyson explains gravity
 /search youtube the latest videos of @FRANCE24
+/search snapchat what is trending in the UK
 /tiktok-live skincare
 /youtube-live election results
 ```
@@ -22,6 +23,7 @@ Or just say it: *"transcribe this Instagram reel and give me the three key point
 | [`watch`](skills/watch/SKILL.md) | `/watch <link> [question]` | Reads what the video says and what it shows, scene by scene, with the text on screen, and answers with timestamps |
 | [`search`](skills/search/SKILL.md) | `/search tiktok <keywords>` | The latest or most liked TikToks for a keyword, by country and period, or the videos of one account, with views, likes, comments and shares. No TikTok login needed |
 | | `/search youtube <request>` | YouTube's own results for a query (recent uploads, Shorts, long videos, by country) or the videos of a channel, in a fast list; or the videos that match by what they say, with a link to the passage: a quote, an explanation, or videos for and against a claim or a post on X |
+| | `/search snapchat <request>` | What is on Snapchat about a topic or a hashtag, a country's trending Spotlight videos, the latest public snaps of a place, a creator's profile, in a table |
 | [`tiktok-live`](skills/tiktok-live/SKILL.md) | `/tiktok-live <keywords>` or `/tiktok-live @creator` | The LIVE rooms broadcasting right now for a keyword, one room with its viewers and latest comments, and what is said in it, as it is said |
 | [`youtube-live`](skills/youtube-live/SKILL.md) | `/youtube-live <keywords>`, `/youtube-live @channel` or `/youtube-live <link>` | The YouTube broadcasts live right now for a keyword, with their viewers, one live with its viewers, likes and latest chat messages, and what is said in it, as it is said |
 | [`video-dataset`](skills/video-dataset/SKILL.md) | "Give me a CSV of these videos with the brand, the price and the claims" | Finds the videos, extracts the same fields from each one, writes one row per video |

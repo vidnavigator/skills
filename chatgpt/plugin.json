@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vidnavigator",
   "version": "1.0.0",
-  "description": "Read what is said in online videos, search YouTube and TikTok, transcribe YouTube and TikTok lives as they are said, and extract structured data from videos, through the hosted VidNavigator MCP server.",
+  "description": "Read what is said in online videos, search YouTube, TikTok and Snapchat, transcribe YouTube and TikTok lives as they are said, and extract structured data from videos, through the hosted VidNavigator MCP server.",
   "author": {
     "name": "VidNavigator",
     "email": "support@vidnavigator.com",
@@ -28,6 +28,7 @@
           "Search YouTube for videos and the moment that matches",
           "List YouTube's results for a query, and the videos of a channel",
           "Search TikTok videos, accounts and LIVE rooms",
+          "Search Snapchat, its trending videos, places and profiles",
           "Find the YouTube and TikTok lives on air now",
           "Transcribe a YouTube or TikTok live as it is said",
           "Search, summarize and extract data from your uploaded audio and video files"

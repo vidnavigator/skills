@@ -122,7 +122,7 @@ writeFileSync(
   join(pluginDir, 'README.md'),
   `# VidNavigator for OpenClaw
 
-Online video for your agent: read what is said and shown in a YouTube, TikTok, Instagram, X, Facebook or Vimeo link, search TikTok and YouTube, see who is live on TikTok and YouTube and hear what they say, and turn many videos into a table.
+Online video for your agent: read what is said and shown in a YouTube, TikTok, Instagram, X, Facebook or Vimeo link, search TikTok, YouTube and Snapchat, see who is live on TikTok and YouTube and hear what they say, and turn many videos into a table.
 
 \`\`\`bash
 openclaw plugins install clawhub:${PLUGIN}
