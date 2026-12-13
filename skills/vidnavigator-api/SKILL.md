@@ -23,7 +23,7 @@ pip install vidnavigator            # Python 3.8+; add the extra for asyncio: pi
 npm install vidnavigator            # JavaScript and TypeScript
 ```
 
-This skill follows the SDKs' version 4.1.0. Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
+This skill follows the SDKs' version 4.2.0. Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
 
 ```python
 from vidnavigator import VidNavigatorClient
@@ -52,11 +52,11 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | YouTube broadcasts live now | `client.list_youtube_live(query=...)` | `vn.listYouTubeLive({ query })` | `POST /youtube/live/search` |
 | One YouTube live: is a channel live, its viewers, likes and latest chat messages | `client.get_youtube_live_info(channel=..., include_comments=True)` | `vn.getYouTubeLiveInfo({ channel, include_comments: true })` | `POST /youtube/live/info` |
 | What is said in a YouTube live, as it is said | `client.start_youtube_live_transcription(channel=...)`, then `client.stream_youtube_live_transcription_events(session_id=...)` | `vn.startYouTubeLiveTranscription({ channel })`, then `vn.streamYouTubeLiveTranscriptionEvents({ session_id })` | `POST /youtube/live/transcribe`, `GET /youtube/live/transcribe/events` |
-| Snapchat videos, profiles, places and hashtags for a keyword | no SDK method yet: call the route | no SDK method yet: call the route | `POST /snapchat/search` |
-| Videos on a Snapchat hashtag or topic | no SDK method yet | no SDK method yet | `POST /snapchat/hashtag`, `POST /snapchat/topic` |
-| A country's trending Snapchat videos | no SDK method yet | no SDK method yet | `POST /snapchat/trending` |
-| The latest public snaps at a place | no SDK method yet | no SDK method yet | `POST /snapchat/geo/search` |
-| A Snapchat profile, or one Spotlight | no SDK method yet | no SDK method yet | `POST /snapchat/profile`, `POST /snapchat/video` |
+| Snapchat videos, profiles, places and hashtags for a keyword | `client.search_snapchat(query=..., country=...)` | `vn.searchSnapchat({ query, country })` | `POST /snapchat/search` |
+| Videos on a Snapchat hashtag or topic | `client.get_snapchat_hashtag_videos(hashtag=...)`, `client.get_snapchat_topic_videos(topic=...)` | `vn.getSnapchatHashtagVideos({ hashtag })`, `vn.getSnapchatTopicVideos({ topic })` | `POST /snapchat/hashtag`, `POST /snapchat/topic` |
+| A country's trending Snapchat videos | `client.get_snapchat_trending_videos(country=..., max_results=...)` | `vn.getSnapchatTrendingVideos({ country, max_results })` | `POST /snapchat/trending` |
+| The latest public snaps at a place | `client.get_snapchat_place_snaps(place=...)` | `vn.getSnapchatPlaceSnaps({ place })` | `POST /snapchat/geo/search` |
+| A Snapchat profile, or one Spotlight | `client.get_snapchat_profile(username=...)`, `client.get_snapchat_video(url=...)` | `vn.getSnapchatProfile({ username })`, `vn.getSnapchatVideo({ url })` | `POST /snapchat/profile`, `POST /snapchat/video` |
 | TikTok videos for a keyword | `client.search_tiktok(query=..., max_results=...)` | `vn.tiktokSearch({ query, max_results })` | `POST /tiktok/search` |
 | The videos of a TikTok account | `client.scrape_tiktok_profile(profile_url=...)` | `vn.tiktokProfile(profileUrl)` | `POST /tiktok/profile` |
 | TikTok LIVE rooms broadcasting now | `client.search_tiktok_live(query=..., country=...)` | `vn.tiktokLiveSearch({ query, country })` | `POST /tiktok/live/search` |
@@ -160,7 +160,7 @@ const results = await Promise.allSettled(jobs.map((job) => job.result()));
 
 ## Snapchat
 
-Seven routes, all `POST` with a JSON body, without AI, answering at once (no job to wait for). They are not in the SDKs yet: send the request with `requests` / `fetch` and the `Authorization: Bearer` key, or use the MCP tools (`search_snapchat`, `get_snapchat_hashtag_videos`, `get_snapchat_topic_videos`, `get_snapchat_trending_videos`, `get_snapchat_place_snaps`, `get_snapchat_profile`, `get_snapchat_video`). All accept `include_usage`.
+Seven routes, all `POST` with a JSON body, without AI, answering at once (no job to wait for). The SDKs 4.2.0 have one method per route, under the MCP tools' names: `search_snapchat()` / `searchSnapchat()`, `get_snapchat_hashtag_videos()` / `getSnapchatHashtagVideos()`, `get_snapchat_topic_videos()` / `getSnapchatTopicVideos()`, `get_snapchat_trending_videos()` / `getSnapchatTrendingVideos()`, `get_snapchat_place_snaps()` / `getSnapchatPlaceSnaps()`, `get_snapchat_profile()` / `getSnapchatProfile()`, `get_snapchat_video()` / `getSnapchatVideo()`, each taking the route's fields under the same names; a `404` raises `NotFoundError` with the route's `error_code`. Agents use the MCP tools (`search_snapchat`, `get_snapchat_hashtag_videos`, `get_snapchat_topic_videos`, `get_snapchat_trending_videos`, `get_snapchat_place_snaps`, `get_snapchat_profile`, `get_snapchat_video`). All accept `include_usage`.
 
 | Route | Body | Returns |
 |---|---|---|
@@ -305,6 +305,8 @@ Python `vidnavigator` 4.0.0 and JavaScript `vidnavigator` 4.0.0 changed two thin
 4.0.0 also brings [YouTube LIVE transcription](#a-youtube-live-in-real-time), `type`, `length`, `features` and `country` on the YouTube search without AI, and `list_youtube_live()` / `listYouTubeLive()`. Every LIVE session and event carries `platform` (`tiktok` or `youtube`). The full list is under "What's new in 4.0.0" on https://docs.vidnavigator.com/sdks/python.md and https://docs.vidnavigator.com/sdks/javascript.md
 
 4.1.0 adds `get_youtube_live_info()` / `getYouTubeLiveInfo()`: [one YouTube live](#youtube-search-and-lists) with its viewers, likes and channel, and on request its latest chat messages. Nothing else changes.
+
+4.2.0 adds the seven [Snapchat](#snapchat) methods. Nothing else changes.
 
 ## Errors
 
