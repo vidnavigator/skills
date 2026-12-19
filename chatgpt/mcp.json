@@ -8,6 +8,8 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "authorizationUrl": "https://api.vidnavigator.com/oauth/authorize",
+            "tokenUrl": "https://api.vidnavigator.com/oauth/token",
             "client": {
               "mode": "cimd"
             }
