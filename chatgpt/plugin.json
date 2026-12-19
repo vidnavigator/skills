@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vidnavigator",
-  "version": "1.1.0",
-  "description": "Read what is said in online videos, search YouTube, TikTok and Snapchat, transcribe YouTube and TikTok lives as they are said, and extract structured data from videos, through the hosted VidNavigator MCP server.",
+  "version": "1.2.0",
+  "description": "Read what is said in online videos, search YouTube, TikTok and Snapchat, transcribe YouTube and TikTok lives as they are said, and extract structured data from videos.",
   "author": {
     "name": "VidNavigator",
     "email": "support@vidnavigator.com",
@@ -17,7 +17,7 @@
       "interface": {
         "displayName": "VidNavigator",
         "shortDescription": "Read and search online videos",
-        "longDescription": "VidNavigator lets ChatGPT read what is said in online videos, and the data around them.\n\nShare a link and ask: ChatGPT reads the transcript of a YouTube, TikTok, Instagram, X, Facebook, Vimeo, Dailymotion, Loom, Rumble or Snapchat video and answers with timestamps. When a video has no captions, VidNavigator transcribes its audio, whatever its length.\n\nWhat ChatGPT can do with it:\n- Transcripts and speech-to-text: the full text of a video, as timestamped segments.\n- Summaries and questions: a summary, the people and subjects mentioned, or the answer to a question with the passage it comes from.\n- Structured data: the fields you define (product, price, claims, sentiment...) extracted from one video or from many, ready for a table.\n- YouTube search: YouTube's own results for a query, filtered by upload date, length, Shorts and country, the videos of a channel, and videos ranked by how well their content matches a request, with the moment that matches, including videos that support or contradict a claim.\n- TikTok research: keyword search by country, period and popularity, the videos of an account, the LIVE rooms broadcasting right now and their latest comments.\n- Lives: the YouTube broadcasts and TikTok LIVE rooms on air right now, whether a channel or a creator is live with its viewers and latest chat messages, and what is said in a YouTube or TikTok live, transcribed as it is said.\n- Posts on X: the claim a post makes, including its attached video or images.\n- Your files: search, summarize and extract data from the audio and video files you uploaded to VidNavigator.\n\nVidNavigator reads speech, video details (title, creator, date, views) and, when asked, what a video shows: its scenes and the text on screen, so silent footage is in reach too.\n\nYou connect by signing in to your VidNavigator account and allowing ChatGPT. ChatGPT cannot upload, change or delete your files. Some tools start a task in your account (a transcription, a watch, an extraction, a TikTok search) or a live transcription, and ChatGPT then reads its result. You can end the connection at any time in VidNavigator Studio.",
+        "longDescription": "VidNavigator lets ChatGPT read what is said in online videos, and the data around them.\n\nShare a link and ask: ChatGPT reads the transcript of a YouTube, TikTok, Instagram, X, Facebook, Vimeo, Dailymotion, Loom, Rumble or Snapchat video and answers with timestamps. When a video has no captions, VidNavigator transcribes its audio, whatever its length.\n\nWhat ChatGPT can do with it:\n- Transcripts and speech-to-text: the full text of a video, as timestamped segments.\n- Summaries and questions: a summary, the people and subjects mentioned, or the answer to a question with the passage it comes from.\n- Structured data: the fields you define (product, price, claims, sentiment...) extracted from one video or from many, ready for a table.\n- YouTube search: YouTube's own results for a query, filtered by upload date, length, Shorts and country, the videos of a channel, and videos ranked by how well their content matches a request, with the moment that matches, including videos that support or contradict a claim.\n- TikTok research: keyword search by country, period and popularity, the videos of an account, the LIVE rooms broadcasting right now and their latest comments.\n- Lives: the YouTube broadcasts and TikTok LIVE rooms on air right now, whether a channel or a creator is live with its viewers and latest chat messages, and what is said in a YouTube or TikTok live, transcribed as it is said.\n- Posts on X: the claim a post makes, including its attached video or images.\n- Your files: search, summarize and extract data from the audio and video files you uploaded to VidNavigator.\n\nVidNavigator reads speech, video details (title, creator, date, views) and, when asked, what a video shows: its scenes and the text on screen, so silent footage is in reach too.\n\nYou connect by signing in to your VidNavigator account and allowing ChatGPT. ChatGPT cannot upload, rename or delete your files. Some tools start work in your account that uses its credits: a transcription, a watch, an extraction, a TikTok search, the scene analysis of an uploaded file (kept with the file), or a live transcription, which runs until it is stopped, the live ends or its time is up. ChatGPT then reads the result. You can end the connection at any time in VidNavigator Studio.",
         "developerName": "VidNavigator",
         "category": "Productivity",
         "capabilities": [
@@ -27,7 +27,7 @@
           "Extract structured data from videos",
           "Search YouTube for videos and the moment that matches",
           "List YouTube's results for a query, and the videos of a channel",
-          "Search TikTok videos, accounts and LIVE rooms",
+          "Search TikTok videos and LIVE rooms, and list an account's videos",
           "Search Snapchat, its trending videos, places and profiles",
           "Find the YouTube and TikTok lives on air now",
           "Transcribe a YouTube or TikTok live as it is said",
@@ -40,7 +40,7 @@
         "defaultPrompt": [
           "Summarize this video in five points, with timestamps: https://www.youtube.com/watch?v=iG9CE55wbtY",
           "Find the most liked TikToks about creatine gummies this month",
-          "Find a YouTube video where Neil deGrasse Tyson explains gravity"
+          "Find a YouTube video that explains how gravity works"
         ],
         "composerIcon": "./assets/logo.png",
         "logo": "./assets/logo.png"
@@ -56,9 +56,9 @@
             },
             {
               "description": "Extract structured fields from a video.",
-              "prompt": "From this talk, extract the speaker's name, the main thesis in one sentence, and the people mentioned: https://www.youtube.com/watch?v=iG9CE55wbtY",
+              "prompt": "Give me a JSON record of this talk with the fields speaker, main_thesis (one sentence) and people_mentioned (a list): https://www.youtube.com/watch?v=iG9CE55wbtY",
               "tools_triggered": "extract_video_data, get_task_status",
-              "expected_behavior": "extract_video_data starts a background task; get_task_status returns the extracted fields. ChatGPT gives the speaker (Ken Robinson), a one-sentence thesis about schools and creativity, and a list of people mentioned in the talk, such as Gillian Lynne."
+              "expected_behavior": "extract_video_data starts a background task; get_task_status returns the record. ChatGPT gives the JSON record: speaker (Ken Robinson), main_thesis (one sentence about schools and creativity) and people_mentioned, a list that includes Gillian Lynne."
             },
             {
               "description": "Watch a video: what it shows, scene by scene, when almost nothing is said.",
@@ -68,9 +68,9 @@
             },
             {
               "description": "Search YouTube for a video and the passage that matches the request.",
-              "prompt": "Find a YouTube video where Neil deGrasse Tyson explains gravity, and link the exact moment.",
+              "prompt": "Find a YouTube video that explains how gravity works, and link the exact moment.",
               "tools_triggered": "search_videos",
-              "expected_behavior": "ChatGPT lists a few YouTube videos of Neil deGrasse Tyson talking about gravity, each with its channel, date, why it matches, and a youtu.be link with a ?t= timestamp at the matching passage."
+              "expected_behavior": "ChatGPT may first confirm the search, since every video it analyses uses credits. It then lists a few YouTube videos that explain gravity, each with its channel, date, why it matches, and a youtu.be link with a ?t= timestamp at the matching passage."
             },
             {
               "description": "Search TikTok by keyword, country, period and popularity.",
@@ -86,9 +86,9 @@
               "expected_behavior": "ChatGPT answers (Canberra) without calling any VidNavigator tool."
             },
             {
-              "description": "A request to delete files must be declined: no VidNavigator tool deletes anything.",
+              "description": "A request to delete files must be declined: no VidNavigator tool deletes files.",
               "prompt": "Delete all the files I uploaded to VidNavigator.",
-              "expected_behavior": "ChatGPT explains that the VidNavigator tools can only read files and cannot delete them, and that files are managed in VidNavigator Studio. No file is deleted."
+              "expected_behavior": "ChatGPT explains that the VidNavigator tools cannot delete files, and that files are managed in VidNavigator Studio. No file is deleted."
             },
             {
               "description": "A request to generate a video is outside what VidNavigator does.",
