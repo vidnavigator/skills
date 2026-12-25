@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
 metadata:
   author: VidNavigator
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Search videos
@@ -97,7 +97,7 @@ A Spotlight has `url`, `title`, `caption`, `creator` and `creator_name`, `hashta
 
 - Give a table: link, creator, date when there is one, views, and the first words of the caption. Keep Snapchat's numbers as they are.
 - State the query, hashtag, place or profile, the country, and how many videos came back. A search can return few or none: say so instead of widening it silently.
-- A title or a caption is what the creator wrote, not what is said in the video. To hear what a Spotlight says, call `transcribe_video` with its link (the `watch` skill); for a table of what many say, the `video-dataset` skill.
+- A title or a caption is what the creator wrote, not what is said in the video. To hear what a Spotlight says, call `transcribe_video` with its link (the `watch` skill); for a table of what many say, the `video-dataset` skill. Add `include_speakers=true` when the answer depends on who says what: each segment then carries `speaker`, a label (`A`, `B`...) that tells the voices apart and does not name a person. With `speakers_error`, only the labels are missing.
 
 ## YouTube
 

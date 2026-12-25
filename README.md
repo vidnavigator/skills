@@ -209,6 +209,7 @@ node skills/watch/scripts/vn.mjs setup
 - A broadcast that is live now is heard as it happens: `/youtube-live` and `/tiktok-live` transcribe what is said, as it is said. A YouTube live restricted to members or by age cannot be transcribed.
 - A private, deleted, age-restricted or region-locked video returns an error, which the agent reports as it is.
 - A video without captions is transcribed from its audio, on YouTube as on every other platform.
+- When it matters who says what, in an interview or a debate, a transcription can label each voice (`A`, `B`...). A label tells the voices apart, it does not name a person.
 
 ## Credits
 
@@ -221,7 +222,7 @@ VidNavigator is also a REST API with [Python](https://github.com/vidnavigator/vi
 Working on this repository (`chatgpt/` holds the package for the ChatGPT plugin directory, see [its README](chatgpt/README.md)):
 
 ```bash
-node scripts/check.mjs      # validates every skill and the manifests
+node scripts/check.mjs      # validates every skill and the manifests, and tests the CLI's transcripts
 node scripts/sync-cli.mjs   # after editing skills/watch/scripts/vn.mjs, copies it into the other skills
 ```
 

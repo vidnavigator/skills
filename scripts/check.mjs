@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the repository before a push: every skill follows the Agent Skills format
 // (https://agentskills.io/specification), the manifests are valid JSON and agree on the version,
-// and the copies of the CLI are identical. No dependencies.
+// the copies of the CLI are identical, and it writes transcripts as expected. No dependencies.
 //
 //   node scripts/check.mjs
 
@@ -103,6 +103,14 @@ for (const skill of skills) {
   } catch (error) {
     fail(`skills/${skill}/scripts/vn.mjs`, `syntax error: ${error.stderr}`);
   }
+}
+
+// --- CLI output -----------------------------------------------------------
+
+try {
+  execFileSync(process.execPath, [join(root, 'scripts', 'test-cli.mjs')], { stdio: 'pipe' });
+} catch (error) {
+  fail('scripts/test-cli.mjs', `${error.stderr || error.message}`.trim());
 }
 
 // --- ChatGPT package ------------------------------------------------------
