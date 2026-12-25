@@ -4,7 +4,7 @@ description: Writes code that uses the VidNavigator API and its Python and JavaS
 license: MIT
 metadata:
   author: VidNavigator
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Build with the VidNavigator API
@@ -23,7 +23,7 @@ pip install vidnavigator            # Python 3.8+; add the extra for asyncio: pi
 npm install vidnavigator            # JavaScript and TypeScript
 ```
 
-This skill follows the SDKs' version 5.0.0. Code written for 4.x that calls the YouTube search with `analyze=True` may need a change: see [SDK 5.0.0](#sdk-500). Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
+This skill follows the SDKs' version 5.1.0. Code written for 4.x that calls the YouTube search with `analyze=True` may need a change: see [SDK 5.0.0](#sdk-500). Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
 
 ```python
 from vidnavigator import VidNavigatorClient
@@ -41,6 +41,7 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 |---|---|---|---|
 | Captions of a video (YouTube, TikTok, X, Facebook, Vimeo, Dailymotion, Loom, Snapchat) | `client.get_transcript(video_url=...)` | `vn.getTranscript({ video_url })` | `POST /transcript` |
 | Speech-to-text when there are no captions (Instagram, YouTube and every other platform) | `client.transcribe_video(video_url=...)` | `vn.transcribe(url)` | `POST /transcribe/async` |
+| The same, with who says what: a speaker label on each segment | add `include_speakers=True` | `vn.transcribe({ video_url, include_speakers: true })` | add `"include_speakers": true` |
 | What a video shows, scene by scene, next to its transcript | `client.watch_video(video_url=...)` | `vn.watch(url)` | `POST /watch/async` |
 | Summary, people, subjects, or an answer to a question | `client.extract_video_data(video_url=..., what_to_extract="a summary, and the answer to: ...")` | `vn.extractVideo({ video_url, what_to_extract })` | `POST /extract/async` |
 | Your own fields out of a video, as JSON | `client.extract_video_data(video_url=..., schema=...)` | `vn.extractVideo({ video_url, schema })` | `POST /extract/async` |
@@ -85,6 +86,13 @@ def read_video(url: str) -> str:
 ```
 
 Without `transcript_text`, `transcript` is a list of segments with `text`, `start` and `end` in seconds; the video's details are in `video_info`. A video without captions, on YouTube too, can be transcribed with speech-to-text.
+
+When it matters who says what (an interview, a debate, a podcast, a meeting, a call), transcribe with `include_speakers` (SDK 5.1.0), even when the video has captions:
+
+- Each segment carries `speaker`, a label (`A`, `B`...) that tells the voices of the video apart, designed for up to 8 speakers. With `transcript_text`, the text has one line per speaker turn (`A: ...`).
+- A label does not identify a person, and labels belong to one transcription: the same person can get another letter in another video.
+- When the voices could not be told apart, the call still succeeds: `transcript` comes without labels, with `speakers_error` beside it. With `all_videos`, each video has its own labels or its own `speakers_error`.
+- Over HTTP, a value that is not a boolean is refused (`400 invalid_include_speakers`). Labels do not change what a transcription costs.
 
 ## YouTube search and lists
 
@@ -291,6 +299,8 @@ Python `vidnavigator` 5.0.0 and JavaScript `vidnavigator` 5.0.0 follow the API: 
   ```
 
 - Each result keeps every field of a listed video and adds the analysis (Python `YouTubeAnalyzedVideo`, JavaScript `YouTubeAnalyzedVideo`); the answer has `next_cursor` and `explanation`. Listed videos also have `published_at`.
+
+5.1.0 adds `include_speakers` to the [transcription](#which-call) methods.
 
 ## SDK 4.0.0
 

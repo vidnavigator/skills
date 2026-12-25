@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
 metadata:
   author: VidNavigator
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Watch a video
@@ -25,7 +25,7 @@ Each step names a VidNavigator tool and its arguments. Call it in whichever way 
   node "$SKILL_DIR/scripts/vn.mjs" watch_video video_url="https://www.youtube.com/watch?v=..." --transcript video.txt
   ```
 
-  Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. The CLI waits for background tasks itself. `--transcript FILE` writes what is said and what is shown as text, in the order of the video: a `[m:ss]` timestamp at each block, and `(picture)` on the lines that describe a scene. It also prints the video's details. Use it for every video, then read the file. It needs Node.js 18+ and the user's API key. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
+  Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. The CLI waits for background tasks itself. `--transcript FILE` writes what is said and what is shown as text, in the order of the video: a `[m:ss]` timestamp at each block, the speaker's label with `include_speakers`, and `(picture)` on the lines that describe a scene. It also prints the video's details. Use it for every video, then read the file. It needs Node.js 18+ and the user's API key. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
 
 ## Steps
 
@@ -34,6 +34,8 @@ Each step names a VidNavigator tool and its arguments. Call it in whichever way 
    - An Instagram carousel or a Snapchat highlight holds several videos: `?img_index=N` in the link selects one (the first by default).
 2. **No speech?** A video without speech is not an error: its scenes come back with `transcript_error` saying why. Answer from the scenes and say that nothing is said.
 3. **Only the words are wanted?** When the request is only for the text of what is said (the full transcript of a talk, or its translation), the picture adds nothing: call `get_video_transcript` with `video_url` instead. If it fails with `transcript_not_available`, or for Instagram, call `transcribe_video` (speech-to-text on every platform, YouTube included, `task_type` `transcribe`).
+   - **Who says what?** When the answer depends on it (an interview, a debate, a podcast, a meeting, a call), call `transcribe_video` with `include_speakers=true` to tell the voices apart, even when the video has captions. Each segment then carries `speaker` (`A`, `B`...); with `transcript_text=true`, the text has one line per speaker turn (`A: ...`).
+   - A label does not name a person: give a name to `A` or `B` only when the video itself does, and say where it comes from. `speakers_error` means that the voices could not be told apart: the transcript is complete, only the labels are missing.
 4. **Answer from both.** Summaries, notes, quotes, translations, descriptions and lists of claims are yours to write from the transcript and the scenes. When it matters, say where a fact comes from: what the video says, what it shows, or the text on screen, quoted as written. Do not call another tool for what you can write from what you already hold.
 5. **Point to the moment.** Give timestamps as `m:ss`. For YouTube, link them: `https://youtu.be/VIDEO_ID?t=SECONDS`.
 
