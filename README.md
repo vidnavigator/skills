@@ -209,7 +209,7 @@ node skills/watch/scripts/vn.mjs setup
 - A broadcast that is live now is heard as it happens: `/youtube-live` and `/tiktok-live` transcribe what is said, as it is said. A YouTube live restricted to members or by age cannot be transcribed.
 - A private, deleted, age-restricted or region-locked video returns an error, which the agent reports as it is.
 - A video without captions is transcribed from its audio, on YouTube as on every other platform.
-- When it matters who says what, in an interview or a debate, a transcription can label each voice (`A`, `B`...). A label tells the voices apart, it does not name a person.
+- When it matters who says what, in an interview or a debate, a transcription can label each voice (`A`, `B`...), and `/watch` can do it next to the scenes. A label tells the voices apart, it does not name a person.
 
 ## Credits
 

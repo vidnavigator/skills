@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const KEY_FILE = join(homedir(), '.config', 'vidnavigator', 'api_key');
 const KEY_PAGE = 'https://vidnavigator.com/studio/api';
 const DOCS = 'https://docs.vidnavigator.com';

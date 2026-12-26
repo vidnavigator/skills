@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
 metadata:
   author: VidNavigator
-  version: "1.9.0"
+  version: "1.10.0"
 ---
 
 # Watch a video
@@ -32,10 +32,11 @@ Each step names a VidNavigator tool and its arguments. Call it in whichever way 
 1. **Watch the video.** Call `watch_video` with `video_url`. It runs as a background task (`task_type` `watch`) and returns the video's details (title, channel, duration, views, publication date), the transcript as timestamped segments, and `scenes`: for each one its `start` and `end` in seconds, a `description` of the picture and `on_screen_text`, the text readable on screen.
    - When the transcript is already in the conversation or in a file, pass `include_transcript=false` to get the scenes alone.
    - An Instagram carousel or a Snapchat highlight holds several videos: `?img_index=N` in the link selects one (the first by default).
+   - **Who says what?** When the answer depends on it (an interview, a debate, a podcast, a meeting, a call), add `include_speakers=true` to tell the voices apart, even when the video has captions. Each segment of the transcript then carries `speaker` (`A`, `B`...); the scenes carry no label. The option is ignored with `include_transcript=false`.
+   - A label does not name a person: give a name to `A` or `B` only when the video itself does, and say where it comes from. `speakers_error` means that the voices could not be told apart: the transcript comes without labels.
 2. **No speech?** A video without speech is not an error: its scenes come back with `transcript_error` saying why. Answer from the scenes and say that nothing is said.
 3. **Only the words are wanted?** When the request is only for the text of what is said (the full transcript of a talk, or its translation), the picture adds nothing: call `get_video_transcript` with `video_url` instead. If it fails with `transcript_not_available`, or for Instagram, call `transcribe_video` (speech-to-text on every platform, YouTube included, `task_type` `transcribe`).
-   - **Who says what?** When the answer depends on it (an interview, a debate, a podcast, a meeting, a call), call `transcribe_video` with `include_speakers=true` to tell the voices apart, even when the video has captions. Each segment then carries `speaker` (`A`, `B`...); with `transcript_text=true`, the text has one line per speaker turn (`A: ...`).
-   - A label does not name a person: give a name to `A` or `B` only when the video itself does, and say where it comes from. `speakers_error` means that the voices could not be told apart: the transcript is complete, only the labels are missing.
+   - **Who says what, from the words alone?** Call `transcribe_video` with `include_speakers=true`, even when the video has captions. `speaker` and `speakers_error` read as in step 1; with `transcript_text=true`, the text has one line per speaker turn (`A: ...`).
 4. **Answer from both.** Summaries, notes, quotes, translations, descriptions and lists of claims are yours to write from the transcript and the scenes. When it matters, say where a fact comes from: what the video says, what it shows, or the text on screen, quoted as written. Do not call another tool for what you can write from what you already hold.
 5. **Point to the moment.** Give timestamps as `m:ss`. For YouTube, link them: `https://youtu.be/VIDEO_ID?t=SECONDS`.
 
