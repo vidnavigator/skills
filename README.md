@@ -45,7 +45,7 @@ You do not have to type a command: your agent picks a skill on its own when your
 /plugin install vidnavigator@vidnavigator
 ```
 
-Claude Code asks for your API key and keeps it in your system's secure storage. The plugin brings the skills and the VidNavigator MCP server, so Claude calls the tools natively. Type `/watch` and pick the suggestion (`/vidnavigator:watch`).
+Claude Code asks for your API key and keeps it in your system's secure storage. The plugin brings the skills and the VidNavigator MCP server, so Claude calls the tools natively. Type `/watch` and pick the suggestion (`/vidnavigator:watch`). To watch what a live shows, see also [what it needs](#how-it-works).
 
 From a terminal, in one command:
 
@@ -121,7 +121,7 @@ No API key to copy: Claude signs you in to your VidNavigator account.
 2. Enter a name and the address `https://api.vidnavigator.com/mcp/`. Keep the sign-in choice that Claude detects, add no request header, and click **Add**.
 3. Click **Connect**, sign in to VidNavigator and click **Allow**.
 
-Claude then has every VidNavigator tool, in the browser, in Claude Desktop and in the mobile apps. It gets read access on the credits of your plan, and the connection can be ended at any time in [Studio → API](https://vidnavigator.com/studio/api).
+Claude then has every tool of the VidNavigator MCP server, in the browser, in Claude Desktop and in the mobile apps. It gets read access on the credits of your plan, and the connection can be ended at any time in [Studio → API](https://vidnavigator.com/studio/api).
 
 <details>
 <summary>Claude Desktop with an API key instead</summary>
@@ -175,7 +175,9 @@ Setup for each client, and the list of tools: [docs.vidnavigator.com/mcp-server]
 Each skill names the VidNavigator tools to call, and runs them in whichever way your agent offers:
 
 - **MCP tools**, when the VidNavigator MCP server is connected (the Claude Code plugin sets it up).
-- **A bundled command-line script** otherwise: `scripts/vn.mjs`, one file with no dependency, shipped inside each skill. It needs Node.js 18 or later and calls the same tools over HTTPS.
+- **A bundled command-line script** for a tool the agent does not have: `scripts/vn.mjs`, one file with no dependency, shipped inside each skill. It needs Node.js 18 or later and calls the same tools over HTTPS.
+
+**To watch what a live shows**, `/tiktok-live` and `/youtube-live` use the script when the MCP server does not list `start_tiktok_live_watch` and `start_youtube_live_watch`. Your agent must then be able to run a command, with Node.js 18 or later, and the script must find your API key, in `VIDNAVIGATOR_API_KEY` or in the file `~/.config/vidnavigator/api_key`: it does not see the key you gave to the Claude Code plugin, nor an account you signed in to.
 
 This is what a skill gets back for the first video ever posted on YouTube:
 
@@ -207,7 +209,7 @@ node skills/watch/scripts/vn.mjs setup
 - It reads what is **said** in a video (the platform's captions, or speech-to-text when there are none) and the video's details: title, creator, date, views, likes.
 - `/watch` also reads what is **shown**: the scenes, each with a description of the picture and the text on screen. The picture is followed scene by scene, so something visible for an instant can be missed. `video-dataset` reads it too when a column is on screen and not said (`include_scenes`), and `/tiktok-live` and `/youtube-live` read the picture of a live. `/search` works from what is said.
 - `/watch` is for recorded videos: it cannot read the picture of a live stream, or of a clip of a few seconds, and then answers from the speech.
-- A broadcast that is live now is heard and seen as it happens: `/youtube-live` and `/tiktok-live` transcribe what is said, as it is said, and describe what is shown, scene by scene. They are two sessions, one for the words and one for the picture. A YouTube live restricted to members or by age cannot be read.
+- A broadcast that is live now is heard and seen as it happens: `/youtube-live` and `/tiktok-live` transcribe what is said, as it is said, and describe what is shown, scene by scene. They are two sessions, one for the words and one for the picture ([what watching a live needs](#how-it-works)). A YouTube live restricted to members or by age cannot be read.
 - A private, deleted, age-restricted or region-locked video returns an error, which the agent reports as it is.
 - A video without captions is transcribed from its audio, on YouTube as on every other platform.
 - When it matters who says what, in an interview or a debate, a transcription can label each voice (`A`, `B`...), and `/watch` can do it next to the scenes. A label tells the voices apart, it does not name a person.
@@ -223,7 +225,7 @@ VidNavigator is also a REST API with [Python](https://github.com/vidnavigator/vi
 Working on this repository (`chatgpt/` holds the package for the ChatGPT plugin directory, see [its README](chatgpt/README.md)):
 
 ```bash
-node scripts/check.mjs      # validates every skill and the manifests, and tests the CLI's transcripts
+node scripts/check.mjs      # validates every skill and the manifests, and tests the CLI
 node scripts/sync-cli.mjs   # after editing skills/watch/scripts/vn.mjs, copies it into the other skills
 ```
 

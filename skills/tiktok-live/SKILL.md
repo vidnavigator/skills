@@ -2,7 +2,7 @@
 name: tiktok-live
 description: Finds the TikTok LIVE rooms broadcasting right now for a keyword, in a given country, reads one LIVE room - whether a creator is live, how many people are watching, and the latest comments of the chat - listens to a LIVE, transcribing what is said as it is said, and watches a LIVE, describing what it shows scene by scene, with the text on screen. Use when the user asks who is live on TikTok about a topic, which LIVEs are selling or showing something right now, whether a TikTok creator is live, what viewers are saying in a TikTok LIVE, what is being said in a LIVE, or what a LIVE is showing or has written on screen. Called as /tiktok-live <keywords> or /tiktok-live @username.
 license: MIT
-compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
+compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com. When the MCP server does not list start_tiktok_live_watch, watching what a LIVE shows needs Node.js 18+ and the API key in VIDNAVIGATOR_API_KEY or ~/.config/vidnavigator/api_key.
 metadata:
   author: VidNavigator
   version: "1.11.0"
@@ -19,7 +19,7 @@ Four questions: which rooms are live for a keyword (`search_tiktok_live`), how o
 Each step names a VidNavigator tool and its arguments. Call it in whichever way this session offers:
 
 - **MCP tools.** If tools such as `search_tiktok_live` are in your tool list (their names may carry a prefix, for example `mcp__vidnavigator__search_tiktok_live`), call them directly. The search starts a background task and returns a `task_id` and a `task_type`: call `get_task_status` with both until `task_status` is `completed` or `failed`. That call waits for the task, so make it again whenever it still answers `processing`.
-- **The bundled CLI.** Otherwise run the script that sits beside this file, where `SKILL_DIR` is the directory containing this SKILL.md:
+- **The bundled CLI.** For a tool that is not in your tool list, run the script that sits beside this file, where `SKILL_DIR` is the directory containing this SKILL.md. Look for each tool by its name: a session can have `search_tiktok_live` and not `start_tiktok_live_watch`. The CLI has every tool of this skill:
 
   ```bash
   node "$SKILL_DIR/scripts/vn.mjs" search_tiktok_live query=skincare country=gb max_results=20 --out live.json
@@ -28,9 +28,12 @@ Each step names a VidNavigator tool and its arguments. Call it in whichever way 
   node "$SKILL_DIR/scripts/vn.mjs" get_tiktok_live_transcription session_id=<id> after_seq=0
   node "$SKILL_DIR/scripts/vn.mjs" start_tiktok_live_watch username=creator max_duration_minutes=3
   node "$SKILL_DIR/scripts/vn.mjs" get_tiktok_live_watch session_id=<id> after_seq=0
+  node "$SKILL_DIR/scripts/vn.mjs" stop_tiktok_live_watch session_id=<id>
   ```
 
-  Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. The CLI waits for the search itself. `--out FILE` writes the full result to a file and prints what it holds. It needs Node.js 18+ and the user's API key. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
+  Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. The CLI waits for the search itself. `--out FILE` writes the full result to a file and prints what it holds. It needs Node.js 18+ and the user's API key, in the `VIDNAVIGATOR_API_KEY` environment variable or in the file `~/.config/vidnavigator/api_key`: it does not see a key or a sign-in given to the MCP server. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
+
+Read and stop a session the way you started it, with the MCP tools or with the CLI. When a tool is not in your list and you cannot run a command either, say that this step cannot be done in this session.
 
 ## Who is live: `search_tiktok_live`
 
@@ -69,9 +72,9 @@ The sentences are what was said after the start: nothing from before. A room the
 
 To see a room, start a watch session on it, read its scenes as they come, then stop it. Use it for what is on the picture: the products held up, the prices or titles written on screen, what the streamer is doing, a LIVE where little is said.
 
-1. `start_tiktok_live_watch` with exactly one of `username`, `url` or `room_id`. The room must be on air (`live_ended` otherwise). Set `max_duration_minutes` to what the user asked for (10 by default): the session stops by itself then. It answers at once with the session: keep its `id`.
-2. `get_tiktok_live_watch` with that `session_id` and `after_seq=0`. It waits up to 20 seconds for new scenes and returns them in order, each with `seq`, `start` and `end` (seconds of LIVE watched), `timestamp` (when it was on air, UTC), `description` (what the picture shows) and `on_screen_text` (the text readable on screen, empty when there is none). A scene typically arrives five to fifteen seconds after it was on air. Call it again with `after_seq` set to `pagination.next_after_seq` to follow the LIVE. When `session.status` is `ended` or `failed`, nothing more will come.
-3. `stop_tiktok_live_watch` with the `session_id` as soon as you have what the user needs. As for a transcription, a session nobody reads for a couple of minutes stops by itself. `list_tiktok_live_watches` finds a session again.
+1. `start_tiktok_live_watch` with exactly one of `username`, `url` or `room_id`. The room must be on air (`live_ended` otherwise). Set `max_duration_minutes` to what the user asked for (10 by default): the session stops by itself then. It answers with the session, usually within a few seconds: keep its `id`.
+2. `get_tiktok_live_watch` with that `session_id` and `after_seq=0`. It returns the scenes written so far, or waits up to 20 seconds for the next one (`wait_seconds`, 0 to 50). They come in order, each with `seq`, `start` and `end` (seconds of LIVE watched), `timestamp` (when it was on air, UTC), `description` (what the picture shows) and `on_screen_text` (the text readable on screen, empty when there is none). A scene typically arrives five to fifteen seconds after it was on air. Call it again with `after_seq` set to `pagination.next_after_seq` to follow the LIVE. When `session.status` is `ended` or `failed` and `pagination.has_more` is false, nothing more will come.
+3. `stop_tiktok_live_watch` with the `session_id` as soon as you have what the user needs. The scenes under way are written first, so the session ends within a few seconds, sometimes half a minute: read it once more when the last moments matter. As for a transcription, a session nobody reads for a couple of minutes stops by itself. `list_tiktok_live_watches` finds a session again.
 
 What to know when you answer from scenes:
 
@@ -80,7 +83,7 @@ What to know when you answer from scenes:
 - Something shown for an instant, or a small text, can be missed: say that it does not appear in the scenes, not that it was not there.
 - Do not give a person's name from the picture alone: take it from the room's details, the text on screen or what is said.
 
-A watch reads the picture from its start, nothing from before. `too_many_active_sessions` means the account watches as many lives at once as its plan allows, TikTok and YouTube together (transcriptions are counted apart): stop one first. A recorded TikTok is watched with the `watch` skill.
+A watch reads the picture from its start, nothing from before. `too_many_active_sessions` means the account watches as many lives at once as its plan allows, TikTok and YouTube together (transcriptions are counted apart): stop one first. `system_overload` and `live_room_unavailable` (TikTok did not serve the room) are temporary: try once more a little later. A recorded TikTok is watched with the `watch` skill.
 
 ## Answer
 
@@ -90,4 +93,4 @@ A program that follows many rooms for hours uses the API's event streams instead
 
 ## Credits
 
-The search is billed per 30 rooms returned, at least 1 per search and 1 per 5 TikTok pages read; a room is billed once, with or without its comments. A transcription session and a watch session are each billed for the time they run, plus one room lookup when they start: stop them as soon as you have what you need. Checking a task and reading a session are free.
+The search is billed per 30 rooms returned, at least 1 per search and 1 per 5 TikTok pages read; a room is billed once, with or without its comments. A transcription session is billed for the time it runs, a watch session for the time of LIVE described, each plus one room lookup when it starts: stop them as soon as you have what you need. A session that does not start is not billed. Checking a task and reading a session are free.

@@ -24,7 +24,7 @@ Each step names a VidNavigator tool and its arguments. Call it in whichever way 
   node "$SKILL_DIR/scripts/vn.mjs" extract_video_data video_url="https://www.tiktok.com/@user/video/123" schema=@schema.json --out rows/123.json
   ```
 
-  Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. An object such as `schema` is read from a file: `schema=@schema.json`; so is any value that starts with `@`, which is why a channel is given to the CLI as its link or its `UC...` ID. The CLI waits for background tasks and gathers every page of a TikTok search. `--out FILE` writes the full result to a file and prints what it holds. It needs Node.js 18+ and the user's API key. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
+  Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. An object such as `schema` is read from a file: `schema=@schema.json`; so is any value that starts with `@`, except a `channel` or a `username`. The CLI waits for background tasks and gathers every page of a TikTok search. `--out FILE` writes the full result to a file and prints what it holds. It needs Node.js 18+ and the user's API key. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
 
 ## 1. Settle the scope
 

@@ -49,7 +49,7 @@ const WITH_CLI = `  openclaw:
         description: VidNavigator API key (starts with vna_), created at https://vidnavigator.com/studio/api. The bundled CLI also reads it from ~/.config/vidnavigator/api_key and sends it only to api.vidnavigator.com.
       - name: VIDNAVIGATOR_MCP_URL
         required: false
-        description: Another VidNavigator MCP endpoint for the bundled CLI, https on a vidnavigator.com host or localhost for testing; any other address is refused. Defaults to https://api.vidnavigator.com/mcp/.
+        description: Another VidNavigator MCP endpoint for the bundled CLI, https on a vidnavigator.com host or localhost for testing; any other address is refused. The CLI calls the REST API on the same host. Defaults to https://api.vidnavigator.com/mcp/.
     emoji: "🎬"
     homepage: https://github.com/vidnavigator/skills
 `;
@@ -112,7 +112,7 @@ const pluginVersion = manifest.version;
 manifest.mcpServers = './.mcp.json';
 manifest.interface.longDescription = manifest.interface.longDescription.replace(
   'Needs a VidNavigator API key in VIDNAVIGATOR_API_KEY.',
-  'Comes with the VidNavigator MCP server: sign in with `openclaw mcp login vidnavigator`. The skills also run with an API key in VIDNAVIGATOR_API_KEY.',
+  'Comes with the VidNavigator MCP server: sign in with `openclaw mcp login vidnavigator`. The skills also run with an API key in VIDNAVIGATOR_API_KEY: watching a live needs it when the MCP server lists no tool for it.',
 );
 mkdirSync(join(pluginDir, '.codex-plugin'), { recursive: true });
 writeFileSync(join(pluginDir, '.codex-plugin', 'plugin.json'), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -129,7 +129,7 @@ openclaw plugins install clawhub:${PLUGIN}
 openclaw mcp login vidnavigator
 \`\`\`
 
-\`login\` prints a link: sign in to VidNavigator and click **Allow**. The plugin brings six skills (\`/watch\`, \`/search\`, \`/tiktok-live\`, \`/youtube-live\`, \`video-dataset\`, \`vidnavigator-api\`) and the hosted MCP server. The skills can also run with an API key in \`VIDNAVIGATOR_API_KEY\`, created at https://vidnavigator.com/studio/api (free trial).
+\`login\` prints a link: sign in to VidNavigator and click **Allow**. The plugin brings six skills (\`/watch\`, \`/search\`, \`/tiktok-live\`, \`/youtube-live\`, \`video-dataset\`, \`vidnavigator-api\`) and the hosted MCP server. The skills can also run with an API key in \`VIDNAVIGATOR_API_KEY\`, created at https://vidnavigator.com/studio/api (free trial): \`/tiktok-live\` and \`/youtube-live\` need it, and Node.js 18 or later, to watch what a live shows when the MCP server lists no tool for it.
 
 Source and other agents: https://github.com/vidnavigator/skills. Docs: https://docs.vidnavigator.com/mcp-server#openclaw
 `,

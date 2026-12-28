@@ -2,7 +2,7 @@
 name: youtube-live
 description: Finds the YouTube broadcasts that are live right now for a keyword, in YouTube's order or most watched first, reads one YouTube live - whether a channel is live now or has a live scheduled, how many people are watching, its likes, the channel and its subscribers, the latest chat messages and the pinned one - listens to a live, transcribing what is said as it is said, and watches a live, describing what it shows scene by scene, with the text on screen. Use when the user asks what is live on YouTube about a topic, which YouTube live streams have the most viewers right now, whether a YouTube channel is live, how many people watch a YouTube live, what viewers are saying in its chat, or what is being said or shown in a YouTube live stream or in a channel's live. Called as /youtube-live <keywords>, /youtube-live @channel or /youtube-live <link>.
 license: MIT
-compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
+compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com. When the MCP server does not list start_youtube_live_watch, watching what a live shows needs Node.js 18+ and the API key in VIDNAVIGATOR_API_KEY or ~/.config/vidnavigator/api_key.
 metadata:
   author: VidNavigator
   version: "1.11.0"
@@ -19,7 +19,7 @@ Four questions: which lives are on air for a keyword (`search_youtube_live`), ho
 Each step names a VidNavigator tool and its arguments. Call it in whichever way this session offers:
 
 - **MCP tools.** If tools such as `search_youtube_live` are in your tool list (their names may carry a prefix, for example `mcp__vidnavigator__search_youtube_live`), call them directly. They answer at once: there is no task to wait for.
-- **The bundled CLI.** Otherwise run the script that sits beside this file, where `SKILL_DIR` is the directory containing this SKILL.md:
+- **The bundled CLI.** For a tool that is not in your tool list, run the script that sits beside this file, where `SKILL_DIR` is the directory containing this SKILL.md. Look for each tool by its name: a session can have `search_youtube_live` and not `start_youtube_live_watch`. The CLI has every tool of this skill:
 
   ```bash
   node "$SKILL_DIR/scripts/vn.mjs" search_youtube_live query="breaking news" focus=popularity max_results=20 --out lives.json
@@ -27,12 +27,14 @@ Each step names a VidNavigator tool and its arguments. Call it in whichever way 
   node "$SKILL_DIR/scripts/vn.mjs" start_youtube_live_transcription channel="https://www.youtube.com/@NASA" max_duration_minutes=3
   node "$SKILL_DIR/scripts/vn.mjs" get_youtube_live_transcription session_id=<id> after_seq=0
   node "$SKILL_DIR/scripts/vn.mjs" stop_youtube_live_transcription session_id=<id>
-  node "$SKILL_DIR/scripts/vn.mjs" start_youtube_live_watch channel="https://www.youtube.com/@newschannel" max_duration_minutes=3
+  node "$SKILL_DIR/scripts/vn.mjs" start_youtube_live_watch channel=@newschannel max_duration_minutes=3
   node "$SKILL_DIR/scripts/vn.mjs" get_youtube_live_watch session_id=<id> after_seq=0
   node "$SKILL_DIR/scripts/vn.mjs" stop_youtube_live_watch session_id=<id>
   ```
 
-  Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. A value that starts with `@` is read from a file, so give a channel to the CLI as its link (`channel="https://www.youtube.com/@NASA"`) or its `UC...` ID, not as `@NASA`. A list such as `features` is written with commas: `features=hd,subtitles`. `--out FILE` writes the full result to a file and prints what it holds. It needs Node.js 18+ and the user's API key. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
+  Same tools, same arguments, written `key=value`. Quote a value that holds spaces, `&` or `?`. A list such as `features` is written with commas: `features=hd,subtitles`. `--out FILE` writes the full result to a file and prints what it holds. It needs Node.js 18+ and the user's API key, in the `VIDNAVIGATOR_API_KEY` environment variable or in the file `~/.config/vidnavigator/api_key`: it does not see a key or a sign-in given to the MCP server. When it reports that no key was found, give the user its instructions and stop. `node "$SKILL_DIR/scripts/vn.mjs" help <tool>` lists a tool's arguments.
+
+Read and stop a session the way you started it, with the MCP tools or with the CLI. When a tool is not in your list and you cannot run a command either, say that this step cannot be done in this session.
 
 ## Who is live: `search_youtube_live`
 
@@ -89,9 +91,9 @@ A video that is not live now, a live that has ended included, is read from its t
 
 To see a live, start a watch session on it, read its scenes as they come, then stop it. Use it for what is on the picture: who and what is visible, the banner of a news channel, the slide being presented, a live where little is said.
 
-1. `start_youtube_live_watch` with exactly one of `channel`, `url` or `video_id`, as for a transcription. The video must be live now (`live_ended` otherwise). Set `max_duration_minutes` to what the user asked for (10 by default): the session stops by itself then. It answers at once with the session: keep its `id`.
-2. `get_youtube_live_watch` with that `session_id` and `after_seq=0`. It waits up to 20 seconds for new scenes and returns them in order, each with `seq`, `start` and `end` (seconds of live watched), `timestamp` (when it was on air, UTC), `description` (what the picture shows) and `on_screen_text` (the text readable on screen, empty when there is none). A scene typically arrives ten to twenty seconds after it was on air. Call it again with `after_seq` set to `pagination.next_after_seq` to follow the live. When `session.status` is `ended` or `failed`, nothing more will come.
-3. `stop_youtube_live_watch` with the `session_id` as soon as you have what the user needs. As for a transcription, a session nobody reads for a couple of minutes stops by itself. `list_youtube_live_watches` finds a session again.
+1. `start_youtube_live_watch` with exactly one of `channel`, `url` or `video_id`, as for a transcription. The video must be live now (`live_ended` otherwise). Set `max_duration_minutes` to what the user asked for (10 by default): the session stops by itself then. It answers with the session, usually within a few seconds: keep its `id`.
+2. `get_youtube_live_watch` with that `session_id` and `after_seq=0`. It returns the scenes written so far, or waits up to 20 seconds for the next one (`wait_seconds`, 0 to 50). They come in order, each with `seq`, `start` and `end` (seconds of live watched), `timestamp` (when it was on air, UTC), `description` (what the picture shows) and `on_screen_text` (the text readable on screen, empty when there is none). A scene typically arrives ten to twenty seconds after it was on air. Call it again with `after_seq` set to `pagination.next_after_seq` to follow the live. When `session.status` is `ended` or `failed` and `pagination.has_more` is false, nothing more will come.
+3. `stop_youtube_live_watch` with the `session_id` as soon as you have what the user needs. The scenes under way are written first, so the session ends within a few seconds, sometimes half a minute: read it once more when the last moments matter. As for a transcription, a session nobody reads for a couple of minutes stops by itself. `list_youtube_live_watches` finds a session again.
 
 What to know when you answer from scenes:
 
@@ -110,4 +112,4 @@ A program that follows many lives for hours uses the API's event streams instead
 
 ## Credits
 
-The search is billed per 30 broadcasts returned, at least 1 per call and 1 per 5 YouTube pages read. Reading one live is billed once, with or without its chat, and not when the live is not found. A transcription session and a watch session are each billed for the time they run, plus one lookup of the live when they start: stop them as soon as you have what you need. A session that does not start is not billed. Reading a session is free.
+The search is billed per 30 broadcasts returned, at least 1 per call and 1 per 5 YouTube pages read. Reading one live is billed once, with or without its chat, and not when the live is not found. A transcription session is billed for the time it runs, a watch session for the time of live described, each plus one lookup of the live when it starts: stop them as soon as you have what you need. A session that does not start is not billed. Reading a session is free.
