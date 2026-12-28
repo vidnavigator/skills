@@ -14,7 +14,7 @@
 
 Or just say it: *"transcribe this Instagram reel and give me the three key points"*, *"take these 80 TikToks and give me a CSV with the product, the price and the claims"*.
 
-**Nothing to install on your machine:** no yt-dlp, no ffmpeg, no speech-to-text model, no browser cookies. The videos are read by the [VidNavigator](https://vidnavigator.com) API, so the same skills work in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and every agent that supports [Agent Skills](https://agentskills.io).
+**Nothing to install on your machine:** no video tool, no speech-to-text model. The videos are read by the [VidNavigator](https://vidnavigator.com) API, so the same skills work in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and every agent that supports [Agent Skills](https://agentskills.io).
 
 ## The skills
 
