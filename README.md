@@ -10,6 +10,7 @@
 /search snapchat what is trending in the UK
 /tiktok-live skincare
 /youtube-live election results
+/youtube-live @newschannel what is on screen right now?
 ```
 
 Or just say it: *"transcribe this Instagram reel and give me the three key points"*, *"take these 80 TikToks and give me a CSV with the product, the price and the claims"*.
@@ -24,8 +25,8 @@ Or just say it: *"transcribe this Instagram reel and give me the three key point
 | [`search`](skills/search/SKILL.md) | `/search tiktok <keywords>` | The latest or most liked TikToks for a keyword, by country and period, or the videos of one account, with views, likes, comments and shares. No TikTok login needed |
 | | `/search youtube <request>` | YouTube's own results for a query (recent uploads, Shorts, long videos, by country) or the videos of a channel, in a fast list; or the videos that match by what they say, with a link to the passage: a quote, an explanation, or videos for and against a claim or a post on X |
 | | `/search snapchat <request>` | What is on Snapchat about a topic or a hashtag, a country's trending Spotlight videos, the latest public snaps of a place, a creator's profile, in a table |
-| [`tiktok-live`](skills/tiktok-live/SKILL.md) | `/tiktok-live <keywords>` or `/tiktok-live @creator` | The LIVE rooms broadcasting right now for a keyword, one room with its viewers and latest comments, and what is said in it, as it is said |
-| [`youtube-live`](skills/youtube-live/SKILL.md) | `/youtube-live <keywords>`, `/youtube-live @channel` or `/youtube-live <link>` | The YouTube broadcasts live right now for a keyword, with their viewers, one live with its viewers, likes and latest chat messages, and what is said in it, as it is said |
+| [`tiktok-live`](skills/tiktok-live/SKILL.md) | `/tiktok-live <keywords>` or `/tiktok-live @creator` | The LIVE rooms broadcasting right now for a keyword, one room with its viewers and latest comments, what is said in it, as it is said, and what it shows, scene by scene |
+| [`youtube-live`](skills/youtube-live/SKILL.md) | `/youtube-live <keywords>`, `/youtube-live @channel` or `/youtube-live <link>` | The YouTube broadcasts live right now for a keyword, with their viewers, one live with its viewers, likes and latest chat messages, what is said in it, as it is said, and what it shows, scene by scene |
 | [`video-dataset`](skills/video-dataset/SKILL.md) | "Give me a CSV of these videos with the brand, the price and the claims" | Finds the videos, extracts the same fields from each one, writes one row per video |
 | [`vidnavigator-api`](skills/vidnavigator-api/SKILL.md) | "Add video transcripts to my app" | Writes code against the VidNavigator API with the Python and JavaScript SDKs |
 
@@ -204,9 +205,9 @@ node skills/watch/scripts/vn.mjs setup
 ## What it reads, and what it does not
 
 - It reads what is **said** in a video (the platform's captions, or speech-to-text when there are none) and the video's details: title, creator, date, views, likes.
-- `/watch` also reads what is **shown**: the scenes, each with a description of the picture and the text on screen. The picture is followed scene by scene, so something visible for an instant can be missed. `video-dataset` reads it too when a column is on screen and not said (`include_scenes`). The other skills work from what is said.
-- A live stream, or a clip of a few seconds, has no picture to read; `/watch` then answers from the speech.
-- A broadcast that is live now is heard as it happens: `/youtube-live` and `/tiktok-live` transcribe what is said, as it is said. A YouTube live restricted to members or by age cannot be transcribed.
+- `/watch` also reads what is **shown**: the scenes, each with a description of the picture and the text on screen. The picture is followed scene by scene, so something visible for an instant can be missed. `video-dataset` reads it too when a column is on screen and not said (`include_scenes`), and `/tiktok-live` and `/youtube-live` read the picture of a live. `/search` works from what is said.
+- `/watch` is for recorded videos: it cannot read the picture of a live stream, or of a clip of a few seconds, and then answers from the speech.
+- A broadcast that is live now is heard and seen as it happens: `/youtube-live` and `/tiktok-live` transcribe what is said, as it is said, and describe what is shown, scene by scene. They are two sessions, one for the words and one for the picture. A YouTube live restricted to members or by age cannot be read.
 - A private, deleted, age-restricted or region-locked video returns an error, which the agent reports as it is.
 - A video without captions is transcribed from its audio, on YouTube as on every other platform.
 - When it matters who says what, in an interview or a debate, a transcription can label each voice (`A`, `B`...), and `/watch` can do it next to the scenes. A label tells the voices apart, it does not name a person.
