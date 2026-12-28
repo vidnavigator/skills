@@ -1,6 +1,6 @@
 ---
 name: vidnavigator-api
-description: Writes code that uses the VidNavigator API and its Python and JavaScript SDKs - transcripts and speech-to-text for YouTube, TikTok, Instagram, X/Twitter, Facebook and other video links, summaries, answers to questions and structured data extracted from videos, YouTube search (YouTube's own results, or the same results with each video read and ranked against the query), a YouTube channel's videos, YouTube broadcasts live now and one live with its viewers and chat, TikTok keyword search, profiles and LIVE rooms, Snapchat search, hashtags, topics, trending videos, places and profiles, YouTube and TikTok lives transcribed or watched in real time, and uploaded audio or video files. Use when the user is building an app, script, pipeline or agent that needs video transcripts or social-video data, asks how to call VidNavigator, or has code that imports the vidnavigator package.
+description: Writes code that uses the VidNavigator API and its Python and JavaScript SDKs - transcripts and speech-to-text for YouTube, TikTok, Instagram, X/Twitter, Facebook and other video links, summaries, answers to questions and structured data extracted from videos, YouTube search (YouTube's own results, or the same results with each video read and ranked against the query), a YouTube channel's videos, YouTube broadcasts live now and one live with its viewers and chat, TikTok keyword search, profiles and LIVE rooms, Snapchat search, hashtags, topics, trending videos, places and profiles, Facebook posts by keyword, page or group and their comments, YouTube and TikTok lives transcribed or watched in real time, and uploaded audio or video files. Use when the user is building an app, script, pipeline or agent that needs video transcripts or social-video data, asks how to call VidNavigator, or has code that imports the vidnavigator package.
 license: MIT
 metadata:
   author: VidNavigator
@@ -60,6 +60,9 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | A country's trending Snapchat videos | `client.get_snapchat_trending_videos(country=..., max_results=...)` | `vn.getSnapchatTrendingVideos({ country, max_results })` | `POST /snapchat/trending` |
 | The latest public snaps at a place | `client.get_snapchat_place_snaps(place=...)` | `vn.getSnapchatPlaceSnaps({ place })` | `POST /snapchat/geo/search` |
 | A Snapchat profile, or one Spotlight | `client.get_snapchat_profile(username=...)`, `client.get_snapchat_video(url=...)` | `vn.getSnapchatProfile({ username })`, `vn.getSnapchatVideo({ url })` | `POST /snapchat/profile`, `POST /snapchat/video` |
+| Public Facebook posts for a keyword | `client.search_facebook(query=...)` | `vn.searchFacebook({ query })` | `POST /facebook/search` |
+| The posts of a Facebook page, public profile or public group | `client.list_facebook_posts(url=...)` | `vn.listFacebookPosts({ url })` | `POST /facebook/posts` |
+| One Facebook post, or its comments and replies | `client.get_facebook_post(url=...)`, `client.list_facebook_comments(url=...)` | `vn.getFacebookPost({ url })`, `vn.listFacebookComments({ url })` | `POST /facebook/post`, `POST /facebook/comments` |
 | TikTok videos for a keyword | `client.search_tiktok(query=..., max_results=...)` | `vn.tiktokSearch({ query, max_results })` | `POST /tiktok/search` |
 | The videos of a TikTok account | `client.scrape_tiktok_profile(profile_url=...)` | `vn.tiktokProfile(profileUrl)` | `POST /tiktok/profile` |
 | TikTok LIVE rooms broadcasting now | `client.search_tiktok_live(query=..., country=...)` | `vn.tiktokLiveSearch({ query, country })` | `POST /tiktok/live/search` |
@@ -145,7 +148,7 @@ const { live: one, comments, pinned_comment } = await vn.getYouTubeLiveInfo({ ch
 
 ## Background jobs
 
-Speech-to-text, extraction, tweet analysis and the three TikTok searches run as jobs on VidNavigator's servers; the YouTube searches, lists and live info and the Snapchat routes answer directly. The SDK methods above submit the job, wait and return the result, for media of any length. To run many at once, submit them all first, then collect:
+Speech-to-text, extraction, tweet analysis and the three TikTok searches run as jobs on VidNavigator's servers; the YouTube searches, lists and live info, the Snapchat routes and the Facebook routes answer directly. The SDK methods above submit the job, wait and return the result, for media of any length. To run many at once, submit them all first, then collect:
 
 ```python
 jobs = [client.submit_transcribe_video(video_url=url) for url in urls]
@@ -190,6 +193,35 @@ curl -s https://api.vidnavigator.com/v1/snapchat/search \
 
 - A list is billed per 30 videos (or snaps) returned, at least 1 per call, and a trending call also 1 per 5 Snapchat pages read. A `404` is not charged.
 - To read what a Spotlight says, pass its `url` to `transcribe_video` / `POST /transcribe/async`.
+
+## Facebook
+
+Four routes, all `POST` with a JSON body, without AI, answering in one call (no job to wait for). A call for 100 posts can take about a minute: give an HTTP client of your own a timeout of two minutes, as the SDKs do. The methods are in the SDKs from 5.4.0 on; they take the route's fields under the same names. There is no MCP tool for Facebook: use the SDK or the HTTP API. All accept `include_usage`.
+
+| Route | Body | Returns |
+|---|---|---|
+| `/facebook/search` | `query` (required), `sort` (`latest` by default, or `top`), `match` (`broad` by default, or `all_words`), `max_results` (1 to 100, default 10), `after_datetime`, `before_datetime`, `country` (two letters, default `FR`), `location_id`, `cursor` | Public `posts` for the words |
+| `/facebook/posts` | `url` of a page, public profile or public group (required; a username works for a page), `max_results` (1 to 100, default 10), `after_datetime`, `before_datetime`, `cursor` | `source` and its `posts`, newest first. `404 source_not_found`, `404 source_not_public` |
+| `/facebook/post` | `url` of a post, photo, video, reel or group post, or a share link (required) | One `post`, with its counts now. `404 post_not_found` |
+| `/facebook/comments` | `url` as above (required), `sort` (`top` by default, or `latest`), `include_replies` (default `true`), `max_results` (1 to 200, default 30), `cursor` | `post` and its `comments`, each followed by its replies. `404 post_not_found` |
+
+```python
+page = client.search_facebook(query="example words", match="all_words", after_datetime="2026-12-01", sort="top")
+while True:
+    for post in page.data.posts:
+        print(post.published_at, post.url, post.reactions_count, post.text[:80])
+    if not page.data.next_cursor:
+        break
+    page = client.search_facebook(cursor=page.data.next_cursor)  # the whole search travels in the cursor
+```
+
+- **Fewer, better posts.** Facebook widens a search with near words, above all with `latest`. `match: all_words` keeps only the posts that hold every word. For days in the past, `sort: top` finds more than `latest`.
+- **Pages.** An answer can hold fewer results than `max_results`, or none, and still have a `next_cursor`: go on until it is `null`. With a `cursor`, only `max_results` and `include_usage` are read, so `query` and `url` can be left out.
+- **A post** has `id`, `url`, `text`, `published_at`, `author`, `group`, `reactions_count`, `reactions` by type, `comments_count`, `shares_count`, `views_count`, `attachments` (`photo`, `video`, `link`) and `shared_post`. What Facebook does not give is `null`: test for it. Links to pictures and video files stop working after a while.
+- **Comments** come as a flat list: `depth` is 0 for a comment, 1 or more for a reply, whose `parent_id` is what it answers. Facebook counts comments it does not show to everyone: the list can be shorter than `comments_count`.
+- To read what a post's video says or shows, pass the `url` of its `video` attachment to the [transcription, watch or extraction](#which-call) methods.
+- Billed per 10 posts or 30 comments returned, at least 1 request per call, and more when a call reads many pages to find few results. A failed call is not charged. When Facebook does not answer, `502 facebook_unavailable`: retry later.
+- Reference: https://docs.vidnavigator.com/api-reference/endpoint/facebook-search.md. Guide: https://docs.vidnavigator.com/guides/facebook.md
 
 ## A TikTok LIVE in real time
 
@@ -336,6 +368,8 @@ Python `vidnavigator` 5.0.0 and JavaScript `vidnavigator` 5.0.0 follow the API: 
 
 5.1.0 adds `include_speakers` to the [transcription](#which-call) methods, 5.2.0 to the [watch](#which-call) methods. 5.3.0 adds [LIVE watch](#what-a-live-shows-in-real-time) on TikTok and YouTube. Nothing else changes.
 
+5.4.0 adds the four [Facebook](#facebook) methods.
+
 ## SDK 4.0.0
 
 Python `vidnavigator` 4.0.0 and JavaScript `vidnavigator` 4.0.0 changed two things that break 3.x code:
@@ -376,7 +410,7 @@ Every SDK error extends `VidNavigatorError` and carries `status_code` and a mach
 | 401 | `AuthenticationError` | Missing, invalid or deactivated API key |
 | 402 | `InsufficientCreditsError`, `StorageQuotaExceededError` (both a `PaymentRequiredError`) | Not enough credits (`insufficient_credits`), or the storage of the plan is full (`storage_quota_exceeded`) |
 | 403 | `AccessDeniedError` | The content needs a login or an age check (`content_restricted`); the plan does not include the endpoint (`access_denied`) |
-| 404 | `NotFoundError` | No transcript, no such video or file, unknown or expired `task_id`, no such YouTube channel (`channel_not_found`), no such live or not live now (`live_not_found`), no such Snapchat hashtag, topic, place, profile or video (`hashtag_not_found`, `topic_not_found`, `place_not_found`, `profile_not_found`, `video_not_found`) |
+| 404 | `NotFoundError` | No transcript, no such video or file, unknown or expired `task_id`, no such YouTube channel (`channel_not_found`), no such live or not live now (`live_not_found`), no such Snapchat hashtag, topic, place, profile or video (`hashtag_not_found`, `topic_not_found`, `place_not_found`, `profile_not_found`, `video_not_found`), no public Facebook page, group or post there (`source_not_found`, `source_not_public`, `post_not_found`) |
 | 409 | `ScenesNotAvailableError`; `LiveEndedError` | `include_scenes` on an uploaded file whose scenes are not there yet: `scenes_status` says whether to start them or to wait; a LIVE transcription or a LIVE watch asked on a TikTok room or a YouTube video that is not live now (`live_ended`) |
 | 429 | `RateLimitExceededError`; `TooManyActiveJobsError`; `TooManyActiveSessionsError` | Too many requests; too many jobs running; too many lives transcribed, or too many watched, at once for the account, TikTok and YouTube together (stop one or wait for one to end) |
 | 451 | `GeoRestrictedError` | Content not available in the region |
@@ -391,5 +425,5 @@ Waiting for a job that outlasts its timeout raises `TaskTimeoutError`: the job k
 - Test with one short video before a batch, and bound every search with `max_results`.
 - Pass `include_usage=True` to see what a call consumed; what each operation costs: https://docs.vidnavigator.com/api-reference/usage-costs.md
 - Rate limits: https://docs.vidnavigator.com/api-reference/rate-limiting.md. On `429`, wait and retry.
-- TikTok search takes a `country` (default `ca`, `us` not available); TikTok LIVE search takes one too (default `us`), and so do the YouTube search without AI and the YouTube live search (default `us`). Snapchat search takes one (default `fr`) and the trending feed too (default `us`).
+- TikTok search takes a `country` (default `ca`, `us` not available); TikTok LIVE search takes one too (default `us`), and so do the YouTube search without AI and the YouTube live search (default `us`). Snapchat search takes one (default `fr`) and the trending feed too (default `us`), and Facebook search takes one (default `fr`).
 - For an agent rather than code, most of these operations are served as MCP tools at `https://api.vidnavigator.com/mcp/`: the list is on https://docs.vidnavigator.com/mcp-server.md
