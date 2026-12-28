@@ -81,7 +81,6 @@ What to know when you answer from scenes:
 - They hold **no speech**. When the user needs both, start a transcription and a watch on the same room, and put sentences and scenes together by their `timestamp`. They are two sessions, each billed.
 - A room whose picture does not change gives few scenes: an empty answer with `session.status` `watching` is not an error.
 - Something shown for an instant, or a small text, can be missed: say that it does not appear in the scenes, not that it was not there.
-- Do not give a person's name from the picture alone: take it from the room's details, the text on screen or what is said.
 
 A watch reads the picture from its start, nothing from before. `too_many_active_sessions` means the account watches as many lives at once as its plan allows, TikTok and YouTube together (transcriptions are counted apart): stop one first. `system_overload` and `live_room_unavailable` (TikTok did not serve the room) are temporary: try once more a little later. A recorded TikTok is watched with the `watch` skill.
 

@@ -100,7 +100,6 @@ What to know when you answer from scenes:
 - They hold **no speech**. When the user needs both, start a transcription and a watch on the same live, and put sentences and scenes together by their `timestamp`. They are two sessions, each billed.
 - A live whose picture does not change gives few scenes: an empty answer with `session.status` `watching` is not an error.
 - Large text (titles, banners) is read best. A small or dense one (a scoreboard, a table, a game's interface) can be missed or partly read, and so can something shown for an instant: say that it does not appear in the scenes, not that it was not there.
-- Do not give a person's name from the picture alone: take it from the live's details, the text on screen or what is said.
 
 The scenes start with the session: nothing from before. A start fails with the same errors as a transcription. The lives watched at once have their own limit (`too_many_active_sessions`), TikTok and YouTube together, apart from the lives transcribed. A live that has ended is watched with the `watch` skill, once YouTube serves its recording.
 
