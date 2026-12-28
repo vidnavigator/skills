@@ -5,14 +5,14 @@ license: MIT
 compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com.
 metadata:
   author: VidNavigator
-  version: "1.11.0"
+  version: "1.11.1"
 ---
 
 # Watch a video
 
 Usage: `/watch <link> [question]`. Without a question, summarize the video.
 
-Get what the video says and what it shows from VidNavigator, then answer from both. Nothing is downloaded and no local tool is needed: no yt-dlp, no ffmpeg, no speech-to-text or vision model.
+Get what the video says and what it shows from VidNavigator, then answer from both. Nothing is downloaded and no local tool is needed, no speech-to-text or vision model either.
 
 ## Calling VidNavigator
 

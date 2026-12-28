@@ -4,7 +4,7 @@ description: Writes code that uses the VidNavigator API and its Python and JavaS
 license: MIT
 metadata:
   author: VidNavigator
-  version: "1.11.0"
+  version: "1.11.1"
 ---
 
 # Build with the VidNavigator API
@@ -196,7 +196,7 @@ curl -s https://api.vidnavigator.com/v1/snapchat/search \
 
 ## Facebook
 
-Four routes, all `POST` with a JSON body, without AI, answering in one call (no job to wait for). A call for 100 posts can take about a minute: give an HTTP client of your own a timeout of two minutes, as the SDKs do. The methods are in the SDKs from 5.4.0 on; they take the route's fields under the same names. There is no MCP tool for Facebook: use the SDK or the HTTP API. All accept `include_usage`.
+Four routes, all `POST` with a JSON body, without AI, answering in one call (no job to wait for). A call for 100 posts can take about a minute: give an HTTP client of your own a timeout of two minutes, as the SDKs do. Use the SDKs from 5.4.1 on (in 5.4.0 the counts of a post had other names); they take the route's fields under the same names. There is no MCP tool for Facebook: use the SDK or the HTTP API. All accept `include_usage`.
 
 | Route | Body | Returns |
 |---|---|---|
@@ -209,7 +209,7 @@ Four routes, all `POST` with a JSON body, without AI, answering in one call (no 
 page = client.search_facebook(query="example words", match="all_words", after_datetime="2026-12-01", sort="top")
 while True:
     for post in page.data.posts:
-        print(post.published_at, post.url, post.reactions_count, post.text[:80])
+        print(post.published_at, post.url, post.likes, post.text[:80])
     if not page.data.next_cursor:
         break
     page = client.search_facebook(cursor=page.data.next_cursor)  # the whole search travels in the cursor
@@ -217,8 +217,8 @@ while True:
 
 - **Fewer, better posts.** Facebook widens a search with near words, above all with `latest`. `match: all_words` keeps only the posts that hold every word. For days in the past, `sort: top` finds more than `latest`.
 - **Pages.** An answer can hold fewer results than `max_results`, or none, and still have a `next_cursor`: go on until it is `null`. With a `cursor`, only `max_results` and `include_usage` are read, so `query` and `url` can be left out.
-- **A post** has `id`, `url`, `text`, `published_at`, `author`, `group`, `reactions_count`, `reactions` by type, `comments_count`, `shares_count`, `views_count`, `attachments` (`photo`, `video`, `link`) and `shared_post`. What Facebook does not give is `null`: test for it. Links to pictures and video files stop working after a while.
-- **Comments** come as a flat list: `depth` is 0 for a comment, 1 or more for a reply, whose `parent_id` is what it answers. Facebook counts comments it does not show to everyone: the list can be shorter than `comments_count`.
+- **A post** has `id`, `url`, `text`, `published_at`, `author`, `group`, `views` (of a video), `likes` (the reactions of all types), `comments`, `shares`, `reactions` by type, `attachments` (`photo`, `video`, `link`) and `shared_post`. What Facebook does not give is `null`: test for it. Links to pictures and video files stop working after a while.
+- **Comments** come as a flat list: `depth` is 0 for a comment, 1 or more for a reply, whose `parent_id` is what it answers. Facebook counts comments it does not show to everyone: the list can be shorter than the post's `comments`. A comment has its own `likes` and `replies`.
 - To read what a post's video says or shows, pass the `url` of its `video` attachment to the [transcription, watch or extraction](#which-call) methods.
 - Billed per 10 posts or 30 comments returned, at least 1 request per call, and more when a call reads many pages to find few results. A failed call is not charged. When Facebook does not answer, `502 facebook_unavailable`: retry later.
 - Reference: https://docs.vidnavigator.com/api-reference/endpoint/facebook-search.md. Guide: https://docs.vidnavigator.com/guides/facebook.md
@@ -368,7 +368,7 @@ Python `vidnavigator` 5.0.0 and JavaScript `vidnavigator` 5.0.0 follow the API: 
 
 5.1.0 adds `include_speakers` to the [transcription](#which-call) methods, 5.2.0 to the [watch](#which-call) methods. 5.3.0 adds [LIVE watch](#what-a-live-shows-in-real-time) on TikTok and YouTube. Nothing else changes.
 
-5.4.0 adds the four [Facebook](#facebook) methods.
+5.4.0 adds the four [Facebook](#facebook) methods; 5.4.1 gives the counts of a post and a comment their names of today (`views`, `likes`, `comments`, `shares`, `replies`).
 
 ## SDK 4.0.0
 
