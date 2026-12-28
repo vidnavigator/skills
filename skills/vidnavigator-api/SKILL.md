@@ -1,10 +1,10 @@
 ---
 name: vidnavigator-api
-description: Writes code that uses the VidNavigator API and its Python and JavaScript SDKs - transcripts and speech-to-text for YouTube, TikTok, Instagram, X/Twitter, Facebook and other video links, summaries, answers to questions and structured data extracted from videos, YouTube search (YouTube's own results, or the same results with each video read and ranked against the query), a YouTube channel's videos, YouTube broadcasts live now and one live with its viewers and chat, TikTok keyword search, profiles and LIVE rooms, Snapchat search, hashtags, topics, trending videos, places and profiles, Facebook posts by keyword, page or group and their comments, YouTube and TikTok lives transcribed in real time, and uploaded audio or video files. Use when the user is building an app, script, pipeline or agent that needs video transcripts or social-video data, asks how to call VidNavigator, or has code that imports the vidnavigator package.
+description: Writes code that uses the VidNavigator API and its Python and JavaScript SDKs - transcripts and speech-to-text for YouTube, TikTok, Instagram, X/Twitter, Facebook and other video links, summaries, answers to questions and structured data extracted from videos, YouTube search (YouTube's own results, or the same results with each video read and ranked against the query), a YouTube channel's videos, YouTube broadcasts live now and one live with its viewers and chat, TikTok keyword search, profiles and LIVE rooms, Snapchat search, hashtags, topics, trending videos, places and profiles, Facebook posts by keyword, page or group and their comments, YouTube and TikTok lives transcribed or watched in real time, and uploaded audio or video files. Use when the user is building an app, script, pipeline or agent that needs video transcripts or social-video data, asks how to call VidNavigator, or has code that imports the vidnavigator package.
 license: MIT
 metadata:
   author: VidNavigator
-  version: "1.10.2"
+  version: "1.11.1"
 ---
 
 # Build with the VidNavigator API
@@ -23,7 +23,7 @@ pip install vidnavigator            # Python 3.8+; add the extra for asyncio: pi
 npm install vidnavigator            # JavaScript and TypeScript
 ```
 
-This skill follows the SDKs' version 5.2.0. Code written for 4.x that calls the YouTube search with `analyze=True` may need a change: see [SDK 5.0.0](#sdk-500). Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
+This skill follows the SDKs' version 5.3.0. Code written for 4.x that calls the YouTube search with `analyze=True` may need a change: see [SDK 5.0.0](#sdk-500). Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
 
 ```python
 from vidnavigator import VidNavigatorClient
@@ -54,6 +54,7 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | YouTube broadcasts live now | `client.list_youtube_live(query=...)` | `vn.listYouTubeLive({ query })` | `POST /youtube/live/search` |
 | One YouTube live: is a channel live, its viewers, likes and latest chat messages | `client.get_youtube_live_info(channel=..., include_comments=True)` | `vn.getYouTubeLiveInfo({ channel, include_comments: true })` | `POST /youtube/live/info` |
 | What is said in a YouTube live, as it is said | `client.start_youtube_live_transcription(channel=...)`, then `client.stream_youtube_live_transcription_events(session_id=...)` | `vn.startYouTubeLiveTranscription({ channel })`, then `vn.streamYouTubeLiveTranscriptionEvents({ session_id })` | `POST /youtube/live/transcribe`, `GET /youtube/live/transcribe/events` |
+| What a YouTube live shows, scene by scene, as it goes | `client.start_youtube_live_watch(channel=...)`, then `client.stream_youtube_live_watch_events(session_id=...)` | `vn.startYouTubeLiveWatch({ channel })`, then `vn.streamYouTubeLiveWatchEvents({ session_id })` | `POST /youtube/live/watch`, `GET /youtube/live/watch/events` |
 | Snapchat videos, profiles, places and hashtags for a keyword | `client.search_snapchat(query=..., country=...)` | `vn.searchSnapchat({ query, country })` | `POST /snapchat/search` |
 | Videos on a Snapchat hashtag or topic | `client.get_snapchat_hashtag_videos(hashtag=...)`, `client.get_snapchat_topic_videos(topic=...)` | `vn.getSnapchatHashtagVideos({ hashtag })`, `vn.getSnapchatTopicVideos({ topic })` | `POST /snapchat/hashtag`, `POST /snapchat/topic` |
 | A country's trending Snapchat videos | `client.get_snapchat_trending_videos(country=..., max_results=...)` | `vn.getSnapchatTrendingVideos({ country, max_results })` | `POST /snapchat/trending` |
@@ -67,6 +68,7 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | TikTok LIVE rooms broadcasting now | `client.search_tiktok_live(query=..., country=...)` | `vn.tiktokLiveSearch({ query, country })` | `POST /tiktok/live/search` |
 | One TikTok LIVE room, with its latest comments | `client.get_tiktok_live_room(username=..., include_comments=True)` | `vn.getTikTokLiveRoom({ username, include_comments: true })` | `POST /tiktok/live/room` |
 | What is said in a TikTok LIVE room, as it is said | `client.start_tiktok_live_transcription(username=...)`, then `client.stream_tiktok_live_transcription_events(session_id=...)` | `vn.startTikTokLiveTranscription({ username })`, then `vn.streamTikTokLiveTranscriptionEvents({ session_id })` | `POST /tiktok/live/transcribe`, `GET /tiktok/live/transcribe/events` |
+| What a TikTok LIVE room shows, scene by scene, as it goes | `client.start_tiktok_live_watch(username=...)`, then `client.stream_tiktok_live_watch_events(session_id=...)` | `vn.startTikTokLiveWatch({ username })`, then `vn.streamTikTokLiveWatchEvents({ session_id })` | `POST /tiktok/live/watch`, `GET /tiktok/live/watch/events` |
 | The claim made in a post on X | `client.get_tweet_statement(tweet_id=...)` | `vn.tweetStatement(tweetId)` | `POST /tweet/statement/async` |
 | The same, also from what the post's video shows | `client.get_tweet_statement(tweet_id=..., include_scenes=True)` | `vn.tweetStatement({ tweet_id, include_scenes: true })` | add `"include_scenes": true` |
 | Your own audio or video file | `client.upload_file(path, wait_for_completion=True)` | `vn.uploadFile({ filePath, wait_for_completion: true })` | `POST /upload/file` |
@@ -278,6 +280,36 @@ for await (const event of vn.streamYouTubeLiveTranscriptionEvents({ session_id: 
 - Read, list and stop with `get_youtube_live_transcription(session_id, after_seq=...)`, `list_youtube_live_transcriptions()` and `stop_youtube_live_transcription(session_id)` (`getYouTubeLiveTranscription`, `listYouTubeLiveTranscriptions`, `stopYouTubeLiveTranscription`). A session nobody follows for 2 minutes stops by itself (`no_reader`), as on TikTok.
 - Guide: https://docs.vidnavigator.com/guides/youtube-live-transcription.md
 
+## What a live shows, in real time
+
+To read the picture of a live rather than its words, start a watch session (SDK 5.3.0): the same kind of session as a transcription, on `/tiktok/live/watch` and `/youtube/live/watch`, with scenes in place of sentences. The live is named the same way: `room_id`, `username` or `url` on TikTok, `video_id`, `url` or `channel` on YouTube.
+
+```python
+started = client.start_tiktok_live_watch(username="creator", max_duration_minutes=30)
+session_id = started.data.session.id
+for event in client.stream_tiktok_live_watch_events(session_id=session_id):
+    if event.event == "scene":
+        print(event.scene.start, event.scene.description, "|", event.scene.on_screen_text)
+    elif event.event == "ended":
+        print(event.data["end_reason"])
+        break
+```
+
+```ts
+const { session } = await vn.startYouTubeLiveWatch({ channel: '@newschannel', max_duration_minutes: 30 });
+for await (const event of vn.streamYouTubeLiveWatchEvents({ session_id: session.id })) {
+  if (event.event === 'scene') console.log(event.data.start, event.data.description, '|', event.data.on_screen_text);
+}
+```
+
+- A scene has `seq`, `start` and `end` (seconds of live watched), `timestamp` (when it was on air, UTC), `description` and `on_screen_text` (empty when there is no text). It is sent once and never changes, typically five to fifteen seconds after it was on air on TikTok, ten to twenty on YouTube.
+- **A scene holds no speech.** For the words too, start a transcription on the same live and put both together by their `timestamp`: they are two sessions, each billed.
+- The options are `max_duration_minutes` (default 60) and `webhook_url`: no `language`, no `include_partials`, no `include_speakers`.
+- Read, list and stop with `get_tiktok_live_watch(session_id, after_seq=...)`, `list_tiktok_live_watches()` and `stop_tiktok_live_watch(session_id)` (`getTikTokLiveWatch`, `listTikTokLiveWatches`, `stopTikTokLiveWatch`), and the same names with `youtube` (`YouTube`). A session nobody follows for 2 minutes stops by itself (`no_reader`).
+- The errors at the start are those of a transcription. The number of lives watched at once has its own limit, TikTok and YouTube together, apart from the lives transcribed (`TooManyActiveSessionsError`).
+- `watch_video` is for recorded videos: a video that is live now is refused there (`frames_not_available`).
+- Guides: https://docs.vidnavigator.com/guides/tiktok-live-watch.md and https://docs.vidnavigator.com/guides/youtube-live-watch.md
+
 ## Extraction
 
 Say what you want in plain words with `what_to_extract`, give the fields as a JSON Schema with `schema`, or both (the schema sets the fields, the text guides the extraction).
@@ -334,7 +366,7 @@ Python `vidnavigator` 5.0.0 and JavaScript `vidnavigator` 5.0.0 follow the API: 
 
 - Each result keeps every field of a listed video and adds the analysis (Python `YouTubeAnalyzedVideo`, JavaScript `YouTubeAnalyzedVideo`); the answer has `next_cursor` and `explanation`. Listed videos also have `published_at`.
 
-5.1.0 adds `include_speakers` to the [transcription](#which-call) methods, 5.2.0 to the [watch](#which-call) methods.
+5.1.0 adds `include_speakers` to the [transcription](#which-call) methods, 5.2.0 to the [watch](#which-call) methods. 5.3.0 adds [LIVE watch](#what-a-live-shows-in-real-time) on TikTok and YouTube. Nothing else changes.
 
 5.4.0 adds the four [Facebook](#facebook) methods; 5.4.1 gives the counts of a post and a comment their names of today (`views`, `likes`, `comments`, `shares`, `replies`).
 
@@ -379,8 +411,8 @@ Every SDK error extends `VidNavigatorError` and carries `status_code` and a mach
 | 402 | `InsufficientCreditsError`, `StorageQuotaExceededError` (both a `PaymentRequiredError`) | Not enough credits (`insufficient_credits`), or the storage of the plan is full (`storage_quota_exceeded`) |
 | 403 | `AccessDeniedError` | The content needs a login or an age check (`content_restricted`); the plan does not include the endpoint (`access_denied`) |
 | 404 | `NotFoundError` | No transcript, no such video or file, unknown or expired `task_id`, no such YouTube channel (`channel_not_found`), no such live or not live now (`live_not_found`), no such Snapchat hashtag, topic, place, profile or video (`hashtag_not_found`, `topic_not_found`, `place_not_found`, `profile_not_found`, `video_not_found`), no public Facebook page, group or post there (`source_not_found`, `source_not_public`, `post_not_found`) |
-| 409 | `ScenesNotAvailableError`; `LiveEndedError` | `include_scenes` on an uploaded file whose scenes are not there yet: `scenes_status` says whether to start them or to wait; a LIVE transcription asked on a TikTok room or a YouTube video that is not live now (`live_ended`) |
-| 429 | `RateLimitExceededError`; `TooManyActiveJobsError`; `TooManyActiveSessionsError` | Too many requests; too many jobs running; too many lives transcribed at once for the account, TikTok and YouTube together (stop one or wait for one to end) |
+| 409 | `ScenesNotAvailableError`; `LiveEndedError` | `include_scenes` on an uploaded file whose scenes are not there yet: `scenes_status` says whether to start them or to wait; a LIVE transcription or a LIVE watch asked on a TikTok room or a YouTube video that is not live now (`live_ended`) |
+| 429 | `RateLimitExceededError`; `TooManyActiveJobsError`; `TooManyActiveSessionsError` | Too many requests; too many jobs running; too many lives transcribed, or too many watched, at once for the account, TikTok and YouTube together (stop one or wait for one to end) |
 | 451 | `GeoRestrictedError` | Content not available in the region |
 | 503 | `SystemOverloadError` | Temporary overload (`system_overload`, retry after `retry_after_seconds`), or the service briefly could not authenticate or bill the request (`service_unavailable`, nothing charged): retry |
 
@@ -394,4 +426,4 @@ Waiting for a job that outlasts its timeout raises `TaskTimeoutError`: the job k
 - Pass `include_usage=True` to see what a call consumed; what each operation costs: https://docs.vidnavigator.com/api-reference/usage-costs.md
 - Rate limits: https://docs.vidnavigator.com/api-reference/rate-limiting.md. On `429`, wait and retry.
 - TikTok search takes a `country` (default `ca`, `us` not available); TikTok LIVE search takes one too (default `us`), and so do the YouTube search without AI and the YouTube live search (default `us`). Snapchat search takes one (default `fr`) and the trending feed too (default `us`), and Facebook search takes one (default `fr`).
-- For an agent rather than code, the same operations, Facebook aside, are served as MCP tools at `https://api.vidnavigator.com/mcp/`: https://docs.vidnavigator.com/mcp-server.md
+- For an agent rather than code, most of these operations are served as MCP tools at `https://api.vidnavigator.com/mcp/`: the list is on https://docs.vidnavigator.com/mcp-server.md
