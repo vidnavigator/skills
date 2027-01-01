@@ -147,10 +147,16 @@ Keep `X-API-Key:` and the key together, with no space.
 
 No API key to copy: ChatGPT signs you in to your VidNavigator account.
 
-1. On [chatgpt.com/plugins](https://chatgpt.com/plugins), select **+**, then **Add custom MCP server**.
-2. Name it VidNavigator, enter the server URL `https://api.vidnavigator.com/mcp/`, and choose **OAuth** for authentication.
-3. Accept the warning, select **Create as a plugin**, then install it.
-4. In a conversation, use the plugin: sign in to VidNavigator and click **Allow**.
+1. Open the [VidNavigator plugin](https://chatgpt.com/plugins/plugin_asdk_app_6b05bec11744819188dd198f82bdf236) in ChatGPT and install it.
+2. Sign in to VidNavigator and click **Allow**.
+3. In a new conversation, ask: "Summarize this video: https://www.youtube.com/watch?v=..."
+
+<details>
+<summary>The plugin is not available on your account?</summary>
+
+Add the server by its address. On [chatgpt.com/plugins](https://chatgpt.com/plugins), select **+**, then **Add custom MCP server**. Name it VidNavigator, enter the server URL `https://api.vidnavigator.com/mcp/`, and choose **OAuth**. Accept the warning, select **Create as a plugin**, then install it.
+
+</details>
 
 ### Any other MCP client
 
