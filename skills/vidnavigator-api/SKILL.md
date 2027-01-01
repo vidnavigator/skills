@@ -1,10 +1,10 @@
 ---
 name: vidnavigator-api
-description: Writes code that uses the VidNavigator API and its Python and JavaScript SDKs - transcripts and speech-to-text for YouTube, TikTok, Instagram, X/Twitter, Facebook and other video links, summaries, answers to questions and structured data extracted from videos, YouTube search (YouTube's own results, or the same results with each video read and ranked against the query), a YouTube channel's videos, YouTube broadcasts live now and one live with its viewers and chat, TikTok keyword search, profiles and LIVE rooms, Snapchat search, hashtags, topics, trending videos, places and profiles, Facebook posts by keyword, page or group and their comments, YouTube and TikTok lives transcribed or watched in real time, and uploaded audio or video files. Use when the user is building an app, script, pipeline or agent that needs video transcripts or social-video data, asks how to call VidNavigator, or has code that imports the vidnavigator package.
+description: Writes code that uses the VidNavigator API and its Python and JavaScript SDKs - transcripts and speech-to-text for YouTube, TikTok, Instagram, X/Twitter, Facebook and other video links, summaries, answers to questions and structured data extracted from videos, YouTube search (YouTube's own results, or the same results with each video read and ranked against the query), a YouTube channel's videos, YouTube broadcasts live now and one live with its viewers and chat, TikTok keyword search, profiles and LIVE rooms, Snapchat search, hashtags, topics, trending videos, places and profiles, Facebook posts by keyword, page or group and their comments, Instagram profiles, reels, posts and comments, YouTube and TikTok lives transcribed or watched in real time, and uploaded audio or video files. Use when the user is building an app, script, pipeline or agent that needs video transcripts or social-video data, asks how to call VidNavigator, or has code that imports the vidnavigator package.
 license: MIT
 metadata:
   author: VidNavigator
-  version: "1.11.3"
+  version: "1.12.0"
 ---
 
 # Build with the VidNavigator API
@@ -23,7 +23,7 @@ pip install vidnavigator            # Python 3.8+; add the extra for asyncio: pi
 npm install vidnavigator            # JavaScript and TypeScript
 ```
 
-This skill follows the SDKs' version 5.5.0. Code written for 4.x that calls the YouTube search with `analyze=True` may need a change: see [SDK 5.0.0](#sdk-500). Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
+This skill follows the SDKs' version 5.6.0. Code written for 4.x that calls the YouTube search with `analyze=True` may need a change: see [SDK 5.0.0](#sdk-500). Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
 
 ```python
 from vidnavigator import VidNavigatorClient
@@ -42,6 +42,7 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | Captions of a video (YouTube, TikTok, X, Facebook, Vimeo, Dailymotion, Loom, Snapchat) | `client.get_transcript(video_url=...)` | `vn.getTranscript({ video_url })` | `POST /transcript` |
 | Speech-to-text when there are no captions (Instagram, YouTube and every other platform) | `client.transcribe_video(video_url=...)` | `vn.transcribe(url)` | `POST /transcribe/async` |
 | The same, with who says what: a speaker label on each segment | add `include_speakers=True` | `vn.transcribe({ video_url, include_speakers: true })` | add `"include_speakers": true` |
+| The transcript in another language too, next to the original | add `translate_to="fr"` to `get_transcript` or `transcribe_video` | `vn.getTranscript({ video_url, translate_to: 'fr' })`, `vn.transcribe({ video_url, translate_to: 'fr' })` | add `"translate_to": "fr"` |
 | What a video shows, scene by scene, next to its transcript | `client.watch_video(video_url=...)` | `vn.watch(url)` | `POST /watch/async` |
 | The same, with who says what: a speaker label on each segment of the transcript | add `include_speakers=True` | `vn.watch({ video_url, include_speakers: true })` | add `"include_speakers": true` |
 | Summary, people, subjects, or an answer to a question | `client.extract_video_data(video_url=..., what_to_extract="a summary, and the answer to: ...")` | `vn.extractVideo({ video_url, what_to_extract })` | `POST /extract/async` |
@@ -63,6 +64,10 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | Public Facebook posts for a keyword | `client.search_facebook(query=...)` | `vn.searchFacebook({ query })` | `POST /facebook/search` |
 | The posts of a Facebook page, public profile or public group | `client.list_facebook_posts(url=...)` | `vn.listFacebookPosts({ url })` | `POST /facebook/posts` |
 | One Facebook post, or its comments and replies | `client.get_facebook_post(url=...)`, `client.list_facebook_comments(url=...)` | `vn.getFacebookPost({ url })`, `vn.listFacebookComments({ url })` | `POST /facebook/post`, `POST /facebook/comments` |
+| An Instagram profile | `client.get_instagram_profile(username=...)` | `vn.getInstagramProfile({ username })` | `POST /instagram/profile` |
+| The reels of an Instagram profile with their views, or its posts | `client.list_instagram_reels(username=...)`, `client.list_instagram_posts(username=...)` | `vn.listInstagramReels({ username })`, `vn.listInstagramPosts({ username })` | `POST /instagram/reels`, `POST /instagram/posts` |
+| One Instagram post or reel, or its comments | `client.get_instagram_post(url=...)`, `client.list_instagram_comments(url=...)` | `vn.getInstagramPost({ url })`, `vn.listInstagramComments({ url })` | `POST /instagram/post`, `POST /instagram/comments` |
+| The popular Instagram reels of a keyword | `client.search_instagram(query=...)` | `vn.searchInstagram({ query })` | `POST /instagram/search` with `"mode": "popular"` |
 | TikTok videos for a keyword | `client.search_tiktok(query=..., max_results=...)` | `vn.tiktokSearch({ query, max_results })` | `POST /tiktok/search` |
 | The videos of a TikTok account | `client.scrape_tiktok_profile(profile_url=...)` | `vn.tiktokProfile(profileUrl)` | `POST /tiktok/profile` |
 | TikTok LIVE rooms broadcasting now | `client.search_tiktok_live(query=..., country=...)` | `vn.tiktokLiveSearch({ query, country })` | `POST /tiktok/live/search` |
@@ -150,7 +155,7 @@ const { live: one, comments, pinned_comment } = await vn.getYouTubeLiveInfo({ ch
 
 ## Background jobs
 
-Speech-to-text, extraction, tweet analysis and the three TikTok searches run as jobs on VidNavigator's servers; the YouTube searches, lists and live info, the Snapchat routes and the Facebook routes answer directly. The SDK methods above submit the job, wait and return the result, for media of any length. To run many at once, submit them all first, then collect:
+Speech-to-text, extraction, tweet analysis and the three TikTok searches run as jobs on VidNavigator's servers; the YouTube searches, lists and live info, the Snapchat, Facebook and Instagram routes answer directly. The SDK methods above submit the job, wait and return the result, for media of any length. To run many at once, submit them all first, then collect:
 
 ```python
 jobs = [client.submit_transcribe_video(video_url=url) for url in urls]
@@ -224,6 +229,35 @@ while True:
 - To read what a post's video says or shows, pass the `url` of its `video` attachment to the [transcription, watch or extraction](#which-call) methods.
 - Billed per 10 posts or 30 comments returned, at least 1 request per call, and more when a call reads many pages to find few results. A failed call is not charged. When Facebook does not answer, `502 facebook_unavailable`: retry later.
 - Reference: https://docs.vidnavigator.com/api-reference/endpoint/facebook-search.md. Guide: https://docs.vidnavigator.com/guides/facebook.md
+
+## Instagram
+
+Six routes, all `POST` with a JSON body, without AI, answering in one call (no job to wait for). Use the SDKs from 5.6.0 on, which wait at least 90 seconds for these calls: give an HTTP client of your own the same. There is no MCP tool for Instagram: use the SDK or the HTTP API. All accept `include_usage`.
+
+| Route | Body | Returns |
+|---|---|---|
+| `/instagram/profile` | `username`: a username, `@username` or the address of the profile (required) | One `profile`: name, bio, links, followers, highlights. A private one is given too, with `private: true`. `404 profile_not_found` |
+| `/instagram/reels` | `username` as above (required), `cursor` | The `reels` of the profile, the latest first, 12 a page, with `views`, `likes` and `comments`, without caption. `403 profile_private`, `404 profile_not_found` |
+| `/instagram/posts` | `username` as above (required), `cursor` | Its `posts` (photos, carousels, videos, reels), the pinned ones first, 12 a page, with `caption` and `hashtags`, without counts. Same errors |
+| `/instagram/post` | `url` of a post or reel (required) | One `post`: caption, exact `published_at`, `likes`, number of `comments`, `video_url`, `media` of a carousel, without views. `404 post_not_found` |
+| `/instagram/comments` | `url` as above (required), `cursor` | `post` and its `comments`, in Instagram's order, up to 24 a page, without their replies. `404 post_not_found` |
+| `/instagram/search` | `query` (required), `mode` at `popular` (the SDKs send it), `cursor` | The popular reels of the words in `posts`, up to 24 a page: a short list, rarely recent, empty for many words |
+
+```python
+page = client.list_instagram_reels(username="example_user")
+for reel in page.data.reels:
+    print(reel.published_at_estimated, reel.views, reel.likes, reel.url)
+if page.data.next_cursor:
+    page = client.list_instagram_reels(cursor=page.data.next_cursor)  # the profile travels in the cursor
+```
+
+- **To follow what is published now**, list the reels of the creators you follow and keep the `id`s you have seen. The popular reels of a keyword are not the latest ones.
+- **Dates.** The two lists of a profile have `published_at_estimated`, an estimate: usually a few minutes before the real date, and hours or days before for a post prepared in advance. `/instagram/post` has the exact one.
+- **Pages.** `next_cursor` is `null` at the end. With a `cursor`, `username`, `url` and `query` can be left out.
+- What Instagram does not give is left out of the JSON (`None` in Python, `undefined` in JavaScript): test for it. `thumbnail`, `video_url` and `profile_picture` stop working after a while: keep the `url` of the post.
+- Instagram has no captions: to read what a reel says, pass its `url` to `transcribe_video` / `POST /transcribe/async`; what it shows, to `watch_video` / `POST /watch/async`.
+- Billed one request per call. A failed call is not charged, except the list of a private profile. When Instagram does not answer, `502 instagram_unavailable`: retry in a few minutes.
+- Reference: https://docs.vidnavigator.com/api-reference/endpoint/instagram-reels.md. Guide: https://docs.vidnavigator.com/guides/instagram.md
 
 ## A TikTok LIVE in real time
 
@@ -374,6 +408,8 @@ Python `vidnavigator` 5.0.0 and JavaScript `vidnavigator` 5.0.0 follow the API: 
 
 5.5.0 adds `include_speakers` to the [upload of a file](#which-call), and `speakers_error` to what `get_file()` / `getFile()` returns. Nothing else changes.
 
+5.6.0 adds `translate_to` to the [transcript and transcription](#which-call) methods: the answer has `translation` next to `transcript`, or `translation_error` when it could not be made (the transcript is then complete). It also adds the six [Instagram](#instagram) methods. Nothing else changes.
+
 ## SDK 4.0.0
 
 Python `vidnavigator` 4.0.0 and JavaScript `vidnavigator` 4.0.0 changed two things that break 3.x code:
@@ -413,8 +449,8 @@ Every SDK error extends `VidNavigatorError` and carries `status_code` and a mach
 | 400 | `BadRequestError` | Invalid parameters or schema |
 | 401 | `AuthenticationError` | Missing, invalid or deactivated API key |
 | 402 | `InsufficientCreditsError`, `StorageQuotaExceededError` (both a `PaymentRequiredError`) | Not enough credits (`insufficient_credits`), or the storage of the plan is full (`storage_quota_exceeded`) |
-| 403 | `AccessDeniedError` | The content needs a login or an age check (`content_restricted`); the plan does not include the endpoint (`access_denied`) |
-| 404 | `NotFoundError` | No transcript, no such video or file, unknown or expired `task_id`, no such YouTube channel (`channel_not_found`), no such live or not live now (`live_not_found`), no such Snapchat hashtag, topic, place, profile or video (`hashtag_not_found`, `topic_not_found`, `place_not_found`, `profile_not_found`, `video_not_found`), no public Facebook page, group or post there (`source_not_found`, `source_not_public`, `post_not_found`) |
+| 403 | `AccessDeniedError` | The content needs a login or an age check (`content_restricted`); the plan does not include the endpoint (`access_denied`); the posts or reels of a private Instagram profile (`profile_private`) |
+| 404 | `NotFoundError` | No transcript, no such video or file, unknown or expired `task_id`, no such YouTube channel (`channel_not_found`), no such live or not live now (`live_not_found`), no such Snapchat hashtag, topic, place, profile or video (`hashtag_not_found`, `topic_not_found`, `place_not_found`, `profile_not_found`, `video_not_found`), no public Facebook page, group or post there (`source_not_found`, `source_not_public`, `post_not_found`), no such Instagram profile or post (`profile_not_found`, `post_not_found`) |
 | 409 | `ScenesNotAvailableError`; `LiveEndedError` | `include_scenes` on an uploaded file whose scenes are not there yet: `scenes_status` says whether to start them or to wait; a LIVE transcription or a LIVE watch asked on a TikTok room or a YouTube video that is not live now (`live_ended`) |
 | 429 | `RateLimitExceededError`; `TooManyActiveJobsError`; `TooManyActiveSessionsError` | Too many requests; too many jobs running; too many lives transcribed, or too many watched, at once for the account, TikTok and YouTube together (stop one or wait for one to end) |
 | 451 | `GeoRestrictedError` | Content not available in the region |
