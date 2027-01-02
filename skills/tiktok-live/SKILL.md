@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs a VidNavigator API key, and either the VidNavigator MCP server or Node.js 18+ with network access to api.vidnavigator.com. When the MCP server does not list start_tiktok_live_watch, watching what a LIVE shows needs Node.js 18+ and the API key in VIDNAVIGATOR_API_KEY or ~/.config/vidnavigator/api_key.
 metadata:
   author: VidNavigator
-  version: "1.12.0"
+  version: "1.12.1"
 ---
 
 # TikTok LIVE, right now

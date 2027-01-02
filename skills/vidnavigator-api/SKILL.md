@@ -4,7 +4,7 @@ description: Writes code that uses the VidNavigator API and its Python and JavaS
 license: MIT
 metadata:
   author: VidNavigator
-  version: "1.12.0"
+  version: "1.12.1"
 ---
 
 # Build with the VidNavigator API
@@ -23,7 +23,7 @@ pip install vidnavigator            # Python 3.8+; add the extra for asyncio: pi
 npm install vidnavigator            # JavaScript and TypeScript
 ```
 
-This skill follows the SDKs' version 5.6.0. Code written for 4.x that calls the YouTube search with `analyze=True` may need a change: see [SDK 5.0.0](#sdk-500). Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
+This skill follows the SDKs' version 5.7.0. Code written for 4.x that calls the YouTube search with `analyze=True` may need a change: see [SDK 5.0.0](#sdk-500). Code written for 3.x needs two changes: see [SDK 4.0.0](#sdk-400).
 
 ```python
 from vidnavigator import VidNavigatorClient
@@ -78,6 +78,7 @@ const vn = new VidNavigatorClient({ apiKey: process.env.VIDNAVIGATOR_API_KEY! })
 | The same, also from what the post's video shows | `client.get_tweet_statement(tweet_id=..., include_scenes=True)` | `vn.tweetStatement({ tweet_id, include_scenes: true })` | add `"include_scenes": true` |
 | Your own audio or video file | `client.upload_file(path, wait_for_completion=True)` | `vn.uploadFile({ filePath, wait_for_completion: true })` | `POST /upload/file` |
 | The same, with who says what: a speaker label on each segment of the file's transcript | add `include_speakers=True` | `vn.uploadFile({ filePath, include_speakers: true })` | add the form field `include_speakers=true` |
+| Your own audio or video file when it is already online, from its link | `client.upload_file(source_url=..., wait_for_completion=True)` | `vn.uploadFile({ source_url, wait_for_completion: true })` | `POST /upload/file` with the JSON body `{"source_url": "..."}` |
 | The scenes of your own video file, analyzed once and kept with it | `client.upload_file(path, include_scenes=True)` or `client.watch_file(file_id)` | `vn.uploadFile({ filePath, include_scenes: true })` or `vn.watchFile(file_id)` | `POST /upload/file`, `POST /watch/file` |
 | Credits left | `client.get_usage()` | `vn.getUsage()` | `GET /usage` |
 
@@ -107,6 +108,16 @@ When it matters who says what (an interview, a debate, a podcast, a meeting, a c
 - On a watch call with this option, the transcript always comes from speech-to-text. The scenes are not changed: they carry no label. The option is ignored with `include_transcript` set to false.
 - On an uploaded file, the option is off by default and puts the label on each segment of the transcript that `client.get_file(file_id)` / `vn.getFile(file_id)` (`GET /file/{file_id}`) returns. When the speakers could not be told apart, the file is still `completed`: its transcript comes without labels, with a `speakers_error`. To get the labels of a file uploaded without the option, upload it again.
 - Over HTTP, a value that is not a boolean is refused (`400 invalid_include_speakers`). Labels do not change what a transcription costs, of an online video or of an uploaded file.
+
+When your own file is already online, upload it from its link (SDK 5.7.0): `source_url` in place of the file, never both. It becomes one of your files, with the same options as an upload:
+
+```python
+file_id = client.upload_file(source_url="https://example.com/recordings/meeting.mp4")["file_id"]
+```
+
+- The link must lead to the file itself, without a sign-in, and stay valid while the file is `processing`. The page of a video on YouTube, TikTok or another platform is not a file: use `transcribe_video` or `watch_video` for it.
+- A link that clearly gives no file is refused (`BadRequestError`: `invalid_url`, `unsupported_url`, `source_url_unavailable`, `invalid_file_type`, `file_too_large`). When that is only found out later, the file ends as `failed`, `file_info.error_message` says why, and nothing is charged: read `file_status` before you use the file, with `wait_for_completion` too.
+- `client.retry_file_processing(file_id)` / `vn.retryFileProcessing(file_id)` tries the same link again.
 
 ## YouTube search and lists
 
@@ -410,6 +421,8 @@ Python `vidnavigator` 5.0.0 and JavaScript `vidnavigator` 5.0.0 follow the API: 
 
 5.6.0 adds `translate_to` to the [transcript and transcription](#which-call) methods: the answer has `translation` next to `transcript`, or `translation_error` when it could not be made (the transcript is then complete). It also adds the six [Instagram](#instagram) methods. Nothing else changes.
 
+5.7.0 adds `source_url` to the [upload of a file](#which-call): the link of a file in place of the file, which is now optional. What `get_file()` / `getFile()` returns has `source_url` for a file given as a link. Nothing else changes.
+
 ## SDK 4.0.0
 
 Python `vidnavigator` 4.0.0 and JavaScript `vidnavigator` 4.0.0 changed two things that break 3.x code:
@@ -446,13 +459,13 @@ Every SDK error extends `VidNavigatorError` and carries `status_code` and a mach
 
 | Status | Class | Meaning |
 |---|---|---|
-| 400 | `BadRequestError` | Invalid parameters or schema |
+| 400 | `BadRequestError` | Invalid parameters or schema, or a link that gives no file at the upload (`source_url_unavailable`, `unsupported_url`, `file_too_large`) |
 | 401 | `AuthenticationError` | Missing, invalid or deactivated API key |
 | 402 | `InsufficientCreditsError`, `StorageQuotaExceededError` (both a `PaymentRequiredError`) | Not enough credits (`insufficient_credits`), or the storage of the plan is full (`storage_quota_exceeded`) |
 | 403 | `AccessDeniedError` | The content needs a login or an age check (`content_restricted`); the plan does not include the endpoint (`access_denied`); the posts or reels of a private Instagram profile (`profile_private`) |
 | 404 | `NotFoundError` | No transcript, no such video or file, unknown or expired `task_id`, no such YouTube channel (`channel_not_found`), no such live or not live now (`live_not_found`), no such Snapchat hashtag, topic, place, profile or video (`hashtag_not_found`, `topic_not_found`, `place_not_found`, `profile_not_found`, `video_not_found`), no public Facebook page, group or post there (`source_not_found`, `source_not_public`, `post_not_found`), no such Instagram profile or post (`profile_not_found`, `post_not_found`) |
 | 409 | `ScenesNotAvailableError`; `LiveEndedError` | `include_scenes` on an uploaded file whose scenes are not there yet: `scenes_status` says whether to start them or to wait; a LIVE transcription or a LIVE watch asked on a TikTok room or a YouTube video that is not live now (`live_ended`) |
-| 429 | `RateLimitExceededError`; `TooManyActiveJobsError`; `TooManyActiveSessionsError` | Too many requests; too many jobs running; too many lives transcribed, or too many watched, at once for the account, TikTok and YouTube together (stop one or wait for one to end) |
+| 429 | `RateLimitExceededError`; `TooManyActiveJobsError`; `TooManyActiveSessionsError` | Too many requests; too many jobs running, or too many files given as links that have not arrived yet; too many lives transcribed, or too many watched, at once for the account, TikTok and YouTube together (stop one or wait for one to end) |
 | 451 | `GeoRestrictedError` | Content not available in the region |
 | 503 | `SystemOverloadError` | Temporary overload (`system_overload`, retry after `retry_after_seconds`), or the service briefly could not authenticate or bill the request (`service_unavailable`, nothing charged): retry |
 
